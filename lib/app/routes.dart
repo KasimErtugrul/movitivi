@@ -8,8 +8,12 @@ import '../features/comments/comments_binding.dart';
 import '../features/comments/comments_view.dart';
 import '../features/home/home_binding.dart';
 import '../features/home/home_view.dart';
+import '../features/media_detail/media_detail_binding.dart';
+import '../features/media_detail/media_detail_view.dart';
 import '../features/onboarding/onboarding_binding.dart';
 import '../features/onboarding/onboarding_view.dart';
+import '../features/search/search_binding.dart';
+import '../features/search/search_view.dart';
 import '../features/share_flow/share_flow_binding.dart';
 import '../features/share_flow/share_flow_view.dart';
 import '../features/splash/splash_binding.dart';
@@ -29,6 +33,13 @@ abstract final class Routes {
 
   /// Argümanlar: {'type': MediaType, 'id': int, 'title': String}
   static const shareFlow = '/share-flow';
+
+  /// Film / dizi / kişi detayı.
+  /// Argümanlar: {'type': MediaType, 'id': int, 'summary': MediaSummary? (isteğe bağlı)}
+  static const mediaDetail = '/media-detail';
+
+  /// Film / dizi / kişi arama ekranı (argüman yok).
+  static const search = '/search';
 }
 
 class AppPages {
@@ -49,5 +60,9 @@ class AppPages {
         binding: CommentsBinding()),
     GetPage(name: Routes.shareFlow, page: () => const ShareFlowView(),
         binding: ShareFlowBinding()),
+    GetPage(name: Routes.mediaDetail, page: () => const MediaDetailView(),
+        binding: MediaDetailBinding()),
+    GetPage(name: Routes.search, page: () => const SearchView(),
+        binding: SearchBinding()),
   ];
 }

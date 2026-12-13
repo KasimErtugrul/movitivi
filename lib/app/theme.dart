@@ -103,6 +103,11 @@ ThemeData buildAppTheme() {
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
+        // DİKKAT: Size.fromHeight => genişlik = sonsuz. Sınırlı genişlikteki
+        // bağlamlarda (Column vb.) buton tam genişliğe yayılır; ama Row/Wrap/
+        // Center gibi sonsuz genişlik veren bağlamlarda layout çöker
+        // ("BoxConstraints forces an infinite width"). Butonu böyle bir
+        // bağlama koyacaksanız Flexible/SizedBox ile sınırlayın.
         minimumSize: const Size.fromHeight(52),
         shape: RoundedRectangleBorder(borderRadius: AppRadius.field),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
@@ -111,6 +116,7 @@ ThemeData buildAppTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.textHigh,
+        // Yukarıdaki infinite-width uyarısı burada da geçerli.
         minimumSize: const Size.fromHeight(52),
         side: const BorderSide(color: AppColors.outline),
         shape: RoundedRectangleBorder(borderRadius: AppRadius.field),

@@ -9,9 +9,12 @@ import '../../data/models/media_summary.dart';
 import '../../data/models/media_type.dart';
 import 'discovery_controller.dart';
 
-/// "Henüz önerilmemiş içerik": az bilinen adaylar burada döner.
-/// Kartı geçebilirsin ([DiscoveryController.dismiss]); öneri yazma akışı
-/// share_flow ekranına bağlanacak — şimdilik kart tıklaması bilgi verir.
+/// Keşif sekmesi: henüz kimse tarafından önerilmemiş film / dizi / kişi adayları.
+///
+/// - Tür seçimi (Film / Dizi / Kişi) aday havuzunu değiştirir.
+/// - Karttaki "İlk öneri" öneri yazma akışını açar; önerilince kart listeden çıkar.
+/// - Karta (postere) tıklamak detay sayfasını açar.
+/// - Kartlar azaldıkça arka planda yeni adaylar çekilir ([DiscoveryController.dismiss]).
 class DiscoveryView extends StatefulWidget {
   const DiscoveryView({super.key});
 
@@ -35,61 +38,21 @@ class _DiscoveryViewState extends State<DiscoveryView> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        child: RefreshIndicator(
+          onRefresh: _controller.load,
+          color: AppColors.primary,
+          backgroundColor: AppColors.surface,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
-              Row(
-                children: [
-                  Text(
-                    'Keşif',
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const Spacer(),
-                  Obx(
-                    () => _controller.isRefilling.value
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Kimse tarafından önerilmemiş film ve dizileri keşfet.',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: AppColors.textMid),
-              ),
+              _Header(controller: _controller, wide: wide),
               const SizedBox(height: AppSpacing.md),
-              // Tür seçimi
-              Obx(
-                () => SegmentedButton<MediaType>(
-                  segments: const [
-                    ButtonSegment(
-                        value: MediaType.movie, label: Text('Film')),
-                    ButtonSegment(
-                        value: MediaType.tv, label: Text('Dizi')),
-                    ButtonSegment(
-                        value: MediaType.person, label: Text('Kişi')),
-                  ],
-                  selected: {_controller.type.value},
-                  onSelectionChanged: (s) => _controller.setType(s.first),
-                  style: const ButtonStyle(
-                      visualDensity: VisualDensity.compact),
-                ),
-              ),
+              _SearchBar(),
               const SizedBox(height: AppSpacing.md),
-              // Liste
-              Expanded(child: _buildBody(wide)),
+              _TypeSelector(controller: _controller),
+              const SizedBox(height: AppSpacing.md),
+              _buildBody(wide),
             ],
           ),
         ),
@@ -102,35 +65,44 @@ class _DiscoveryViewState extends State<DiscoveryView> {
       final state = _controller.state.value;
       switch (state) {
         case ViewState.loading:
-          return const Center(child: CircularProgressIndicator());
+          return const SizedBox(
+            height: 320,
+            child: Center(child: CircularProgressIndicator()),
+          );
         case ViewState.error:
-          return Obx(() => Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.error_outline,
-                        size: 48, color: Theme.of(context).colorScheme.error),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      _controller.errorMessage.value ?? 'Bir sorun oluştu.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    OutlinedButton.icon(
-                      onPressed: _controller.load,
-                      icon: const Icon(Icons.refresh_rounded),
-                      label: const Text('Tekrar dene'),
-                    ),
-                  ],
-                ),
-              ));
+          return SizedBox(
+            height: 320,
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.error_outline,
+                      size: 48, color: Theme.of(context).colorScheme.error),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    _controller.errorMessage.value ?? 'Bir sorun oluştu.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  OutlinedButton.icon(
+                    onPressed: _controller.load,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('Tekrar dene'),
+                  ),
+                ],
+              ),
+            ),
+          );
         case ViewState.empty:
-          return const Center(
+          return const SizedBox(
+            height: 320,
             child: EmptyPane(),
           );
         case ViewState.success:
           return GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: wide ? 300 : 170,
               mainAxisSpacing: AppSpacing.md,
@@ -146,6 +118,91 @@ class _DiscoveryViewState extends State<DiscoveryView> {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Üst blok: başlık + arama + tür seçimi
+// ---------------------------------------------------------------------------
+
+class _Header extends StatelessWidget {
+  const _Header({required this.controller, required this.wide});
+
+  final DiscoveryController controller;
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'Keşif',
+                style: Theme.of(context)
+                    .textTheme
+                    .headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const Spacer(),
+              Obx(
+                () => controller.isRefilling.value
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Kimse tarafından önerilmemiş film ve dizileri keşfet.',
+            style: Theme.of(context)
+                .textTheme
+                .bodyMedium
+                ?.copyWith(color: AppColors.textMid),
+          ),
+        ],
+      );
+}
+
+class _SearchBar extends StatelessWidget {
+  const _SearchBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      readOnly: true,
+      onTap: () => Get.toNamed(Routes.search),
+      decoration: const InputDecoration(
+        hintText: 'Film, dizi ya da kişi ara…',
+        prefixIcon: Icon(Icons.search_rounded, color: AppColors.textMid),
+      ),
+    );
+  }
+}
+
+class _TypeSelector extends StatelessWidget {
+  const _TypeSelector({required this.controller});
+
+  final DiscoveryController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(
+      () => SegmentedButton<MediaType>(
+        segments: const [
+          ButtonSegment(value: MediaType.movie, label: Text('Film')),
+          ButtonSegment(value: MediaType.tv, label: Text('Dizi')),
+          ButtonSegment(value: MediaType.person, label: Text('Kişi')),
+        ],
+        selected: {controller.type.value},
+        onSelectionChanged: (s) => controller.setType(s.first),
+        style: const ButtonStyle(visualDensity: VisualDensity.compact),
+      ),
+    );
+  }
+}
+
 class EmptyPane extends StatelessWidget {
   const EmptyPane({super.key});
 
@@ -156,9 +213,18 @@ class EmptyPane extends StatelessWidget {
           Icon(Icons.explore_off_outlined, size: 56, color: AppColors.textMid),
           SizedBox(height: AppSpacing.md),
           Text('Şimdilik gösterilecek aday yok'),
+          SizedBox(height: AppSpacing.sm),
+          Text(
+            'Aşağı çekerek yeniden dene ya da tür değiştir.',
+            style: TextStyle(color: AppColors.textMid),
+          ),
         ],
       );
 }
+
+// ---------------------------------------------------------------------------
+// Aday kartı
+// ---------------------------------------------------------------------------
 
 class _DiscoveryCard extends StatelessWidget {
   const _DiscoveryCard({required this.item});
@@ -177,34 +243,51 @@ class _DiscoveryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Postere tıklamak detay sayfasını açar.
           Expanded(
-            child: poster != null
-                ? Image.network(
-                    poster,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) =>
-                        const _PosterFallback(),
-                  )
-                : const _PosterFallback(),
+            child: InkWell(
+              onTap: () => Get.toNamed(Routes.mediaDetail, arguments: {
+                'type': item.mediaType,
+                'id': item.id,
+                'summary': item,
+              }),
+              child: poster != null
+                  ? Image.network(
+                      poster,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) =>
+                          _PosterFallback(isPerson: item.mediaType == MediaType.person),
+                    )
+                  : _PosterFallback(isPerson: item.mediaType == MediaType.person),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.all(AppSpacing.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  item.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                InkWell(
+                  onTap: () => Get.toNamed(Routes.mediaDetail, arguments: {
+                    'type': item.mediaType,
+                    'id': item.id,
+                    'summary': item,
+                  }),
+                  child: Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
                 if (item.subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(
                     item.subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context)
                         .textTheme
                         .bodySmall
@@ -217,7 +300,9 @@ class _DiscoveryCard extends StatelessWidget {
                     Expanded(
                       child: FilledButton.tonal(
                         onPressed: () async {
-                          final shared = await Get.toNamed<bool>(
+                          // GetX notu: <bool> vermiyoruz; GetPageRoute<dynamic>
+                          // döndürdüğü için tipli çağrı cast hatası fırlatır.
+                          final shared = await Get.toNamed(
                             Routes.shareFlow,
                             arguments: {
                               'type': item.mediaType,
@@ -260,12 +345,17 @@ class _DiscoveryCard extends StatelessWidget {
 }
 
 class _PosterFallback extends StatelessWidget {
-  const _PosterFallback();
+  const _PosterFallback({required this.isPerson});
+
+  final bool isPerson;
 
   @override
   Widget build(BuildContext context) => Container(
         color: AppColors.surfaceHigh,
         alignment: Alignment.center,
-        child: const Icon(Icons.movie_outlined, color: AppColors.textMid),
+        child: Icon(
+          isPerson ? Icons.person_outline : Icons.movie_outlined,
+          color: AppColors.textMid,
+        ),
       );
 }

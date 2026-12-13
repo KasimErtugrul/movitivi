@@ -17,6 +17,9 @@ class _ShareFlowViewState extends State<ShareFlowView> {
   late final ShareFlowController _controller;
   final _text = TextEditingController();
 
+  /// Başarı sonrası kapanışın yalnızca bir kez planlandığını güvenceye alır.
+  bool _closeScheduled = false;
+
   @override
   void initState() {
     super.initState();
@@ -56,12 +59,27 @@ class _ShareFlowViewState extends State<ShareFlowView> {
             if (_controller.createdShareId.value != null) {
               // Paylaşım başarılı; build sırasında navigasyon yapmayalım,
               // postFrameCallback ile kapat.
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                Get.snackbar('Paylaşıldı',
-                    'Önerin akışa eklendi, ilk yorumlar gelsin!',
-                    snackPosition: SnackPosition.BOTTOM);
-                Get.back<bool>(result: true);
-              });
+              //
+              // ÖNEMLİ SIRA: önce Get.back, sonra snackbar. GetX'in
+              // uyumluluk davranışı gereği Get.back(), açık bir snackbar
+              // gördüğünde sayfa yerine snackbar'ı kapatıp döner
+              // (extension_navigation.dart: isSnackbarOpen → closeCurrentSnackbar
+              // + return). Snackbar önce gösterilirse sayfa tam ekran
+              // spinner'da kalır (sonsuz dönen ekran hatası).
+              if (!_closeScheduled) {
+                _closeScheduled = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  Get.back<bool>(result: true);
+                  try {
+                    Get.snackbar('Paylaşıldı',
+                        'Önerin akışa eklendi, ilk yorumlar gelsin!',
+                        snackPosition: SnackPosition.BOTTOM);
+                  } catch (_) {
+                    // Overlay kapanırken snackbar gösterilemezse sessizce geç;
+                    // sayfa zaten kapandı.
+                  }
+                });
+              }
               return const Center(child: CircularProgressIndicator());
             }
             if (_controller.alreadyShared.value) {
@@ -333,16 +351,23 @@ class _BottomBar extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              OutlinedButton(
-                onPressed: () {
-                  if (!controller.back()) Get.back<bool>(result: false);
-                },
-                child: const Text('Geri'),
+              // Row, flex'siz çocuklara sonsuz genişlik verir; temadaki
+              // minimumSize genişliği sonsuz (Size.fromHeight) olduğu için
+              // buton burada Flexible'siz layout'u patlatır ve tüm kademe
+              // çizilemez (boş ekran hatası).
+              Flexible(
+                child: OutlinedButton(
+                  onPressed: () {
+                    if (!controller.back()) Get.back<bool>(result: false);
+                  },
+                  child: const Text('Geri'),
+                ),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: FilledButton(
-                  onPressed: busy
+                  // canGoNext: adım tamamlanmadan İleri/Paylaş pasif.
+                  onPressed: busy || !canGoNext
                       ? null
                       : isLast
                           ? () => controller.submit()
