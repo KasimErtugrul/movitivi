@@ -44,9 +44,7 @@ class AppImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
-      alignment: alignment.resolve(
-        Directionality.maybeOf(context) ?? TextDirection.ltr,
-      ),
+      alignment: alignment.resolve(Directionality.of(context)),
       memCacheWidth: memCacheWidth,
       fadeInDuration: const Duration(milliseconds: 250),
       fadeOutDuration: Duration.zero,

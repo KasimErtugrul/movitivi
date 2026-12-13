@@ -253,7 +253,7 @@ class _DiscoveryCard extends StatelessWidget {
               ),
               child: poster != null
                   ? AppImage(
-                      url: poster,
+                    url:  poster,
                       fit: BoxFit.cover,
                       fallback: _PosterFallback(
                         isPerson: item.mediaType == MediaType.person,

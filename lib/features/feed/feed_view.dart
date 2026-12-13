@@ -10,10 +10,16 @@ import '../../core/widgets/view_state_views.dart';
 import '../../data/models/feed_item.dart';
 import '../../data/models/media_type.dart';
 import 'feed_controller.dart';
+import 'home_rows_controller.dart';
 import 'widgets/feed_card.dart';
+import 'widgets/share_row.dart';
 
-/// Ana akış: herkes / takip ettiklerim sekmeleri + tür filtresi.
-/// Liste sonuna yaklaşınca otomatik sonraki sayfa yüklenir.
+/// Ana sayfa: vitrin + akış.
+///
+/// Vitrin (kaanintavsiyesi esintili küratörlü düzen): tagline'lı hero alanı,
+/// "Modunu Seç" mood çipleri ve yatay sıralar (Tazeler / Çok Katılınanlar /
+/// Çok Yorumlananlar / Takip ettiklerin). Altında klasik akış listesi
+/// (herkes / takip ettiklerim + tür filtresi) sonsuz sayfalamayla devam eder.
 class FeedView extends StatefulWidget {
   const FeedView({super.key});
 
@@ -23,6 +29,7 @@ class FeedView extends StatefulWidget {
 
 class _FeedViewState extends State<FeedView> {
   late final FeedController _controller;
+  late final HomeRowsController _rows;
   late final SessionController _session;
   final _scroll = ScrollController();
 
@@ -30,6 +37,7 @@ class _FeedViewState extends State<FeedView> {
   void initState() {
     super.initState();
     _controller = Get.find<FeedController>();
+    _rows = Get.find<HomeRowsController>();
     _session = Get.find<SessionController>();
     _scroll.addListener(_onScroll);
   }
@@ -49,17 +57,22 @@ class _FeedViewState extends State<FeedView> {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 840;
-
     return RefreshIndicator(
-      onRefresh: () => _controller.refreshList(silent: true),
+      onRefresh: () async {
+        // Vitrin sıraları + akış birlikte tazelenir; mevcut içerik ekranda kalır.
+        await Future.wait<dynamic>([
+          _rows.load(),
+          _controller.refreshList(silent: true),
+        ]);
+      },
       child: CustomScrollView(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          SliverToBoxAdapter(
-            child: _Header(controller: _controller, wide: wide),
-          ),
+          const SliverToBoxAdapter(child: _HeroBanner()),
+          const SliverToBoxAdapter(child: _MoodSection()),
+          const SliverToBoxAdapter(child: _CuratedRows()),
+          SliverToBoxAdapter(child: _FeedSectionHeader(controller: _controller)),
           _buildList(),
         ],
       ),
@@ -144,18 +157,300 @@ class _FeedViewState extends State<FeedView> {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.controller, required this.wide});
+// ---------------------------------------------------------------------------
+// Vitrin: hero alanı
+// ---------------------------------------------------------------------------
 
-  final FeedController controller;
-  final bool wide;
+class _HeroBanner extends StatelessWidget {
+  const _HeroBanner();
 
   @override
   Widget build(BuildContext context) {
+    final rows = Get.find<HomeRowsController>();
+    final wide = MediaQuery.sizeOf(context).width >= 840;
+
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        decoration: BoxDecoration(
+          borderRadius: AppRadius.card,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF2A1114), Color(0xFF151A23)],
+            stops: [0.0, 0.7],
+          ),
+          border: Border.all(color: AppColors.primarySoft),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.local_movies_rounded,
+                  color: AppColors.primary,
+                  size: 22,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  'Movitivi',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Her öneri gerçek bir izleyiciden.',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                height: 1.25,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'Arkadaşların hep aynı filmi mi söylüyor? '
+              'Burada insanlar sadece gerçekten izleyip sizi etkileyen '
+              'şeyleri önerir — moduna göre seç, katıl, tartış.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppColors.textMid,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Row(
+              children: [
+                Flexible(
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      final pick = rows.randomShare();
+                      if (pick == null) {
+                        Get.snackbar(
+                          'Rastgele',
+                          'Şimdilik seçecek paylaşım yok; '
+                          'keşif sekmesinden başlayabilirsin.',
+                          snackPosition: SnackPosition.BOTTOM,
+                        );
+                        return;
+                      }
+                      Get.toNamed(
+                        Routes.comments,
+                        arguments: {'shareId': pick.shareId},
+                      );
+                    },
+                    icon: const Icon(Icons.shuffle_rounded, size: 20),
+                    label: const Text('Rastgele öneri'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                      ),
+                    ),
+                  ),
+                ),
+                if (!wide) const Spacer(),
+                if (wide) const SizedBox(width: AppSpacing.md),
+                Flexible(
+                  child: Text(
+                    'Aşağı kaydır: tazeler, moduna göre öneriler...',
+                    maxLines: 2,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.textMid,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Vitrin: "Modunu Seç" mood bölümü
+// ---------------------------------------------------------------------------
+
+class _MoodSection extends StatelessWidget {
+  const _MoodSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = Get.find<HomeRowsController>();
+
+    return Obx(() {
+      final labels = rows.moodLabels;
+      if (labels.isEmpty) return const SizedBox.shrink();
+
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.tune_rounded,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    'Modunu Seç',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            SizedBox(
+              height: 40,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                ),
+                scrollDirection: Axis.horizontal,
+                itemCount: labels.length,
+                separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+                itemBuilder: (context, i) {
+                  final label = labels[i];
+                  return Obx(() {
+                    final selected = rows.selectedMood.value == label;
+                    return ChoiceChip(
+                      label: Text(label),
+                      selected: selected,
+                      onSelected: (_) => rows.selectMood(label),
+                      selectedColor: AppColors.primary,
+                      labelStyle: TextStyle(
+                        color: selected ? AppColors.onPrimary : AppColors.textMid,
+                        fontWeight:
+                            selected ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                      backgroundColor: AppColors.surface,
+                      side: BorderSide(
+                        color: selected ? AppColors.primary : AppColors.outline,
+                      ),
+                      showCheckmark: false,
+                    );
+                  });
+                },
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            // Seçili mood'un sırası (yükleme ve boş durumlarıyla).
+            Obx(() {
+              final mood = rows.selectedMood.value;
+              if (mood == null) return const SizedBox.shrink();
+              if (rows.moodRowLoading.value) {
+                return const Padding(
+                  padding: EdgeInsets.all(AppSpacing.lg),
+                  child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                );
+              }
+              return ShareRow(
+                title: '"$mood" modundakiler',
+                icon: Icons.mood_rounded,
+                items: rows.moodRow,
+              );
+            }),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Vitrin: küratörlü yatay sıralar
+// ---------------------------------------------------------------------------
+
+class _CuratedRows extends StatelessWidget {
+  const _CuratedRows();
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = Get.find<HomeRowsController>();
+
+    // Sıralar yüklenene kadar vitrin için sessiz bekleme (akış aşağıda zaten var).
+    return Obx(() {
+      if (!rows.ready.value) {
+        return const Padding(
+          padding: EdgeInsets.all(AppSpacing.lg),
+          child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        );
+      }
+
+      return Column(
+        children: [
+          Obx(
+            () => ShareRow(
+              title: 'Tazeler',
+              subtitle: 'Az önce önerilenler',
+              icon: Icons.fiber_new_outlined,
+              items: rows.taze,
+            ),
+          ),
+          Obx(
+            () => ShareRow(
+              title: 'Çok Katılınanlar',
+              subtitle: '"Katılıyorum" sayısı en yüksek öneriler',
+              icon: Icons.how_to_vote_outlined,
+              items: rows.topAgreed,
+            ),
+          ),
+          Obx(
+            () => ShareRow(
+              title: 'Çok Yorumlananlar',
+              subtitle: 'En çok tartışılan öneriler',
+              icon: Icons.forum_outlined,
+              items: rows.topCommented,
+            ),
+          ),
+          Obx(
+            () => ShareRow(
+              title: 'Takip Ettiklerinden',
+              subtitle: 'Takip ettiğin kişilerin son önerileri',
+              icon: Icons.people_outline,
+              items: rows.fromFollowing,
+            ),
+          ),
+        ],
+      );
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Akış bölümü başlığı + filtreler (mevcut davranış korunur)
+// ---------------------------------------------------------------------------
+
+class _FeedSectionHeader extends StatelessWidget {
+  const _FeedSectionHeader({required this.controller});
+
+  final FeedController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 840;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
         AppSpacing.lg,
         AppSpacing.sm,
       ),
@@ -166,12 +461,12 @@ class _Header extends StatelessWidget {
             children: [
               Text(
                 'Akış',
-                style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const Spacer(),
               if (wide) ...[
-                // Geniş ekranda filtre başlığın yanında.
                 const Icon(
                   Icons.filter_list_rounded,
                   size: 20,
@@ -183,7 +478,6 @@ class _Header extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          // Sekmeler: herkes / takip ettiklerim
           Obx(
             () => SegmentedButton<FeedTab>(
               segments: const [

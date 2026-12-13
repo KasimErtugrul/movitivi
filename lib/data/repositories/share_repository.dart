@@ -122,6 +122,32 @@ class ShareRepository extends BaseRepository {
     return _markAgreed(rows.map(FeedItem.fromJson).toList());
   });
 
+  /// Ana sayfanın küratörlü sıraları: tek sorguda sıralı + sınırlı çekim.
+  ///
+  /// `feed` view'ının kolonları üzerinden çalışır (şema değişikliği gerekmez):
+  /// - [orderBy]: `created_at` (Tazeler), `agreement_count` (Çok Katılınanlar),
+  ///   `comment_count` (Çok Yorumlananlar) vb.
+  /// - [mood]: view'ın mood etiket metnine eşitlik filtresi ("Modunu seç" sırası).
+  /// - [userIds]: takip sıraları için.
+  Future<List<FeedItem>> fetchCurated({
+    required String orderBy,
+    bool ascending = false,
+    String? mood,
+    MediaType? mediaType,
+    List<String>? userIds,
+    int limit = 12,
+  }) => guard(() async {
+    if (userIds != null && userIds.isEmpty) return <FeedItem>[];
+
+    var query = db.from('feed').select();
+    if (mood != null && mood.isNotEmpty) query = query.eq('mood', mood);
+    if (mediaType != null) query = query.eq('media_type', mediaType.value);
+    if (userIds != null) query = query.inFilter('user_id', userIds);
+
+    final rows = await query.order(orderBy, ascending: ascending).limit(limit);
+    return _markAgreed(rows.map(FeedItem.fromJson).toList());
+  });
+
   Future<FeedItem?> fetchShare(int shareId) => guard(() async {
     final row = await db
         .from('feed')

@@ -232,7 +232,7 @@ class _Backdrop extends StatelessWidget {
       children: [
         if (url != null)
           AppImage(
-            url: url,
+          url:  url,
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,
             fallback: const _HeaderFallback(),
@@ -542,7 +542,7 @@ class _CastRow extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: controller.cast.length,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+        separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, i) {
           final member = controller.cast[i];
           return _CastCard(
@@ -579,7 +579,7 @@ class _CastCard extends StatelessWidget {
                 borderRadius: AppRadius.field,
                 child: url != null
                     ? AppImage(
-                        url: url,
+                       url: url,
                         fit: BoxFit.cover,
                         fallback: const _AvatarFallback(),
                       )
@@ -725,7 +725,7 @@ class SummaryCard extends StatelessWidget {
               children: [
                 poster != null
                     ? AppImage(
-                        url: poster,
+                       url: poster,
                         fit: BoxFit.cover,
                         fallback: const _PosterFallback(),
                       )

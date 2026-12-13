@@ -46,6 +46,17 @@ class LookupRepository extends BaseRepository {
   List<MoodType> moodTypesFor(MediaType type) =>
       _moodTypes.where((m) => m.mediaType == type).toList();
 
+  /// Ana sayfadaki "Modunu seç" çipleri için benzersiz mood etiketleri.
+  /// feed view'ı mood'u etiket metni olarak döndürdüğü için filtre de etiketle
+  /// yapılır; aynı etiket farklı media_type kayıtlarında tekrar edebilir.
+  List<String> get moodLabels {
+    final seen = <String>{};
+    return [
+      for (final m in _moodTypes)
+        if (m.label.isNotEmpty && seen.add(m.label)) m.label,
+    ];
+  }
+
   ShareType? shareTypeBySlug(String slug) {
     for (final t in _shareTypes) {
       if (t.slug == slug) return t;
