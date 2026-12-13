@@ -1,21 +1,24 @@
-class Env {
-  const Env._();
+import 'package:envied/envied.dart';
 
-  static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-  static const tmdbToken = String.fromEnvironment('TMDB_TOKEN');
-  static const tmdbLanguage =
-      String.fromEnvironment('TMDB_LANGUAGE', defaultValue: 'tr-TR');
+part 'env.g.dart';
 
-  static void assertConfigured() {
-    final missing = <String>[
-      if (supabaseUrl.isEmpty) 'SUPABASE_URL',
-      if (supabaseAnonKey.isEmpty) 'SUPABASE_ANON_KEY',
-      if (tmdbToken.isEmpty) 'TMDB_TOKEN',
-    ];
-    if (missing.isNotEmpty) {
-      throw StateError(
-          'Eksik --dart-define değerleri: ${missing.join(', ')}');
-    }
-  }
+/// Ortam değerleri: derleme zamanında .env dosyasından üretilir.
+///
+/// `dart run build_runner build --delete-conflicting-outputs` komutu
+/// env.g.dart'ı üretir. Değerler tip güvenli sabitlerdir; .env'de eksik
+/// alan varsa build başarısız olur, dolayısıyla ayrı bir
+/// assertConfigured() kontrolüne gerek kalmaz.
+@Envied(path: '.env')
+abstract final class Env {
+  @EnviedField(varName: 'SUPABASE_URL')
+  static const String supabaseUrl = _Env.supabaseUrl;
+
+  @EnviedField(varName: 'SUPABASE_ANON_KEY')
+  static const String supabaseAnonKey = _Env.supabaseAnonKey;
+
+  @EnviedField(varName: 'TMDB_TOKEN')
+  static const String tmdbToken = _Env.tmdbToken;
+
+  @EnviedField(varName: 'TMDB_LANGUAGE', defaultValue: 'tr-TR')
+  static const String tmdbLanguage = _Env.tmdbLanguage;
 }
