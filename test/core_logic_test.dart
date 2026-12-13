@@ -3,7 +3,6 @@
 // Çalıştırma: flutter test
 
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:movitivi/core/utils/json_utils.dart';
 import 'package:movitivi/core/utils/tmdb_image.dart';
 import 'package:movitivi/data/models/media_type.dart';
@@ -111,10 +110,7 @@ void main() {
     });
 
     test('dateToDb yalnızca tarih kısmını yazar', () {
-      expect(
-        dateToDb(DateTime(2026, 3, 5, 14, 30)),
-        '2026-03-05',
-      );
+      expect(dateToDb(DateTime(2026, 3, 5, 14, 30)), '2026-03-05');
       expect(dateToDb(null), isNull);
     });
 

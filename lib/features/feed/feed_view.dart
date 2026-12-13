@@ -72,7 +72,9 @@ class _FeedViewState extends State<FeedView> {
           const SliverToBoxAdapter(child: _HeroBanner()),
           const SliverToBoxAdapter(child: _MoodSection()),
           const SliverToBoxAdapter(child: _CuratedRows()),
-          SliverToBoxAdapter(child: _FeedSectionHeader(controller: _controller)),
+          SliverToBoxAdapter(
+            child: _FeedSectionHeader(controller: _controller),
+          ),
           _buildList(),
         ],
       ),
@@ -211,20 +213,16 @@ class _HeroBanner extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             Text(
               'Her öneri gerçek bir izleyiciden.',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                height: 1.25,
-              ),
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w800, height: 1.25),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               'Arkadaşların hep aynı filmi mi söylüyor? '
               'Burada insanlar sadece gerçekten izleyip sizi etkileyen '
               'şeyleri önerir — moduna göre seç, katıl, tartış.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textMid,
-                height: 1.45,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: AppColors.textMid, height: 1.45),
             ),
             const SizedBox(height: AppSpacing.lg),
             Row(
@@ -237,7 +235,7 @@ class _HeroBanner extends StatelessWidget {
                         Get.snackbar(
                           'Rastgele',
                           'Şimdilik seçecek paylaşım yok; '
-                          'keşif sekmesinden başlayabilirsin.',
+                              'keşif sekmesinden başlayabilirsin.',
                           snackPosition: SnackPosition.BOTTOM,
                         );
                         return;
@@ -263,9 +261,8 @@ class _HeroBanner extends StatelessWidget {
                   child: Text(
                     'Aşağı kaydır: tazeler, moduna göre öneriler...',
                     maxLines: 2,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textMid,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: AppColors.textMid),
                   ),
                 ),
               ],
@@ -309,9 +306,8 @@ class _MoodSection extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Text(
                     'Modunu Seç',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                 ],
               ),
@@ -320,12 +316,11 @@ class _MoodSection extends StatelessWidget {
             SizedBox(
               height: 40,
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 scrollDirection: Axis.horizontal,
                 itemCount: labels.length,
-                separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+                separatorBuilder: (_, _) =>
+                    const SizedBox(width: AppSpacing.sm),
                 itemBuilder: (context, i) {
                   final label = labels[i];
                   return Obx(() {
@@ -336,9 +331,12 @@ class _MoodSection extends StatelessWidget {
                       onSelected: (_) => rows.selectMood(label),
                       selectedColor: AppColors.primary,
                       labelStyle: TextStyle(
-                        color: selected ? AppColors.onPrimary : AppColors.textMid,
-                        fontWeight:
-                            selected ? FontWeight.w700 : FontWeight.w500,
+                        color: selected
+                            ? AppColors.onPrimary
+                            : AppColors.textMid,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
                       backgroundColor: AppColors.surface,
                       side: BorderSide(
@@ -352,19 +350,41 @@ class _MoodSection extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             // Seçili mood'un sırası (yükleme ve boş durumlarıyla).
+            //
+            // ÖNEMLİ: Tüm reaktif okumalar tek Obx içinde yapılır ve
+            // `Obx` erken `return` etse bile observable'lar kaydedilmiş olur.
             Obx(() {
               final mood = rows.selectedMood.value;
+              final loading = rows.moodRowLoading.value;
+              // Liste boş olsa dahi kaydedilsin diye doğrudan `.toList()`
+              // çağrısını yapıyoruz; ayrıca `moodRowLength` okuması da
+              // (empty durumda) iterasyon yapılmasa bile gözlemci kaydını
+              // garanti eder.
+              final items = rows.moodRow.toList();
+              final moodRowLength = rows.moodRow.length;
+
               if (mood == null) return const SizedBox.shrink();
-              if (rows.moodRowLoading.value) {
+              if (loading) {
                 return const Padding(
                   padding: EdgeInsets.all(AppSpacing.lg),
-                  child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                  child: Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                );
+              }
+              // moodRowLength değiştiğinde de yeniden çizilsin (boş liste
+              // senaryosunda güvenlik ağı).
+              if (items.isEmpty && moodRowLength == 0) {
+                return ShareRow(
+                  title: '"$mood" modundakiler',
+                  icon: Icons.mood_rounded,
+                  items: const [],
                 );
               }
               return ShareRow(
                 title: '"$mood" modundakiler',
                 icon: Icons.mood_rounded,
-                items: rows.moodRow,
+                items: items,
               );
             }),
           ],
@@ -385,9 +405,31 @@ class _CuratedRows extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = Get.find<HomeRowsController>();
 
-    // Sıralar yüklenene kadar vitrin için sessiz bekleme (akış aşağıda zaten var).
+    // TÜM reaktif okumaları tek bir Obx içinde ve erken `return`'den
+    // ÖNCE yapıyoruz. Aksi halde (örneğin veri henüz boşken)
+    // Obx, kapsamında hiç observable bulamayıp "improper use" fırlatıyordu.
     return Obx(() {
-      if (!rows.ready.value) {
+      final ready = rows.ready.value;
+
+      // toList() + length: boş liste durumunda dahi RxList'in gözlemci
+      // kaydını garanti eder.
+      final taze = rows.taze.toList();
+      final topAgreed = rows.topAgreed.toList();
+      final topCommented = rows.topCommented.toList();
+      final fromFollowing = rows.fromFollowing.toList();
+
+      // length okumaları: yukarıdaki toList()'ler boş liste için iterasyon
+      // yapmasa bile observation register olsun.
+      // ignore: unnecessary_statements
+      rows.taze.length;
+      // ignore: unnecessary_statements
+      rows.topAgreed.length;
+      // ignore: unnecessary_statements
+      rows.topCommented.length;
+      // ignore: unnecessary_statements
+      rows.fromFollowing.length;
+
+      if (!ready) {
         return const Padding(
           padding: EdgeInsets.all(AppSpacing.lg),
           child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
@@ -396,37 +438,29 @@ class _CuratedRows extends StatelessWidget {
 
       return Column(
         children: [
-          Obx(
-            () => ShareRow(
-              title: 'Tazeler',
-              subtitle: 'Az önce önerilenler',
-              icon: Icons.fiber_new_outlined,
-              items: rows.taze,
-            ),
+          ShareRow(
+            title: 'Tazeler',
+            subtitle: 'Az önce önerilenler',
+            icon: Icons.fiber_new_outlined,
+            items: taze,
           ),
-          Obx(
-            () => ShareRow(
-              title: 'Çok Katılınanlar',
-              subtitle: '"Katılıyorum" sayısı en yüksek öneriler',
-              icon: Icons.how_to_vote_outlined,
-              items: rows.topAgreed,
-            ),
+          ShareRow(
+            title: 'Çok Katılınanlar',
+            subtitle: '"Katılıyorum" sayısı en yüksek öneriler',
+            icon: Icons.how_to_vote_outlined,
+            items: topAgreed,
           ),
-          Obx(
-            () => ShareRow(
-              title: 'Çok Yorumlananlar',
-              subtitle: 'En çok tartışılan öneriler',
-              icon: Icons.forum_outlined,
-              items: rows.topCommented,
-            ),
+          ShareRow(
+            title: 'Çok Yorumlananlar',
+            subtitle: 'En çok tartışılan öneriler',
+            icon: Icons.forum_outlined,
+            items: topCommented,
           ),
-          Obx(
-            () => ShareRow(
-              title: 'Takip Ettiklerinden',
-              subtitle: 'Takip ettiğin kişilerin son önerileri',
-              icon: Icons.people_outline,
-              items: rows.fromFollowing,
-            ),
+          ShareRow(
+            title: 'Takip Ettiklerinden',
+            subtitle: 'Takip ettiğin kişilerin son önerileri',
+            icon: Icons.people_outline,
+            items: fromFollowing,
           ),
         ],
       );
@@ -461,9 +495,8 @@ class _FeedSectionHeader extends StatelessWidget {
             children: [
               Text(
                 'Akış',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
               ),
               const Spacer(),
               if (wide) ...[
