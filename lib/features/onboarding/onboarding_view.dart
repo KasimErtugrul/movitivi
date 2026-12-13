@@ -61,20 +61,18 @@ class OnboardingView extends StatelessWidget {
                             Text(
                               page.title,
                               textAlign: TextAlign.center,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineMedium
+                              style: Theme.of(context).textTheme.headlineMedium
                                   ?.copyWith(fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: AppSpacing.md),
                             Text(
                               page.description,
                               textAlign: TextAlign.center,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyLarge
+                              style: Theme.of(context).textTheme.bodyLarge
                                   ?.copyWith(
-                                      color: AppColors.textMid, height: 1.5),
+                                    color: AppColors.textMid,
+                                    height: 1.5,
+                                  ),
                             ),
                           ],
                         ),
@@ -95,7 +93,8 @@ class OnboardingView extends StatelessWidget {
                             (i) => AnimatedContainer(
                               duration: const Duration(milliseconds: 250),
                               margin: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.xs),
+                                horizontal: AppSpacing.xs,
+                              ),
                               width: i == c.pageIndex.value ? 24 : 8,
                               height: 8,
                               decoration: BoxDecoration(
@@ -112,9 +111,7 @@ class OnboardingView extends StatelessWidget {
                       Obx(
                         () => FilledButton(
                           onPressed: c.nextPage,
-                          child: Text(
-                            c.isLast ? 'Başla' : 'İleri',
-                          ),
+                          child: Text(c.isLast ? 'Başla' : 'İleri'),
                         ),
                       ),
                     ],

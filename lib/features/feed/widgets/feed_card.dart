@@ -36,7 +36,9 @@ class FeedCard extends StatelessWidget {
       color: AppColors.surface,
       elevation: 0,
       margin: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -56,8 +58,11 @@ class FeedCard extends StatelessWidget {
                         ? NetworkImage(item.avatarUrl!)
                         : null,
                     child: item.avatarUrl == null
-                        ? const Icon(Icons.person_rounded,
-                            size: 18, color: AppColors.textMid)
+                        ? const Icon(
+                            Icons.person_rounded,
+                            size: 18,
+                            color: AppColors.textMid,
+                          )
                         : null,
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -66,9 +71,7 @@ class FeedCard extends StatelessWidget {
                       item.authorName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleSmall
+                      style: Theme.of(context).textTheme.titleSmall
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -116,16 +119,18 @@ class FeedCard extends StatelessWidget {
                         item.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Wrap(
                         spacing: AppSpacing.sm,
                         runSpacing: AppSpacing.sm,
                         children: [
-                          _Chip(label: item.shareType, icon: Icons.local_movies_outlined),
+                          _Chip(
+                            label: item.shareType,
+                            icon: Icons.local_movies_outlined,
+                          ),
                           _Chip(label: item.mood, icon: Icons.mood_rounded),
                         ],
                       ),
@@ -138,9 +143,7 @@ class FeedCard extends StatelessWidget {
             // Kullanıcı yazısı
             Text(
               item.comment,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
+              style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(height: 1.5),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -164,9 +167,7 @@ class FeedCard extends StatelessWidget {
                 const Spacer(),
                 Text(
                   _dateLabel,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
+                  style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: AppColors.textMid),
                 ),
               ],
@@ -186,8 +187,7 @@ class FeedCard extends StatelessWidget {
     Get.defaultDialog(
       title: 'Paylaşımı sil',
       titleStyle: const TextStyle(fontWeight: FontWeight.w700),
-      middleText:
-          'Bu paylaşımını silmek istediğinden emin misin? Bu işlem geri alınamaz.',
+      middleText: 'Bu paylaşımını silmek istediğinden emin misin? Bu işlem geri alınamaz.',
       textCancel: 'Vazgeç',
       textConfirm: 'Sil',
       confirmTextColor: Colors.white,
@@ -205,11 +205,11 @@ class _PosterPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 72,
-        height: 108,
-        color: AppColors.surfaceHigh,
-        child: const Icon(Icons.movie_outlined, color: AppColors.textMid),
-      );
+    width: 72,
+    height: 108,
+    color: AppColors.surfaceHigh,
+    child: const Icon(Icons.movie_outlined, color: AppColors.textMid),
+  );
 }
 
 class _Chip extends StatelessWidget {
@@ -259,16 +259,15 @@ class _AgreeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FilledButton.tonalIcon(
-        onPressed: onTap,
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 36),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          backgroundColor:
-              agreed ? AppColors.primarySoft : AppColors.surfaceHigh,
-          foregroundColor: agreed ? AppColors.primary : AppColors.textMid,
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-        ),
-        icon: Icon(agreed ? Icons.thumb_up : Icons.thumb_up_outlined, size: 16),
-        label: Text('$count'),
-      );
+    onPressed: onTap,
+    style: FilledButton.styleFrom(
+      minimumSize: const Size(0, 36),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      backgroundColor: agreed ? AppColors.primarySoft : AppColors.surfaceHigh,
+      foregroundColor: agreed ? AppColors.primary : AppColors.textMid,
+      textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+    ),
+    icon: Icon(agreed ? Icons.thumb_up : Icons.thumb_up_outlined, size: 16),
+    label: Text('$count'),
+  );
 }

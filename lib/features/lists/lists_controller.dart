@@ -15,8 +15,8 @@ class ListsController extends PaginatedController<MediaSummary> {
     this.userId,
     required ListRepository lists,
     required SessionController session,
-  })  : _lists = lists,
-        _session = session;
+  }) : _lists = lists,
+       _session = session;
 
   final String? userId;
   final ListRepository _lists;
@@ -42,14 +42,13 @@ class ListsController extends PaginatedController<MediaSummary> {
   }
 
   @override
-  Future<List<MediaSummary>> fetchPage(int page, int size) =>
-      _lists.fetchList(
-        list: listType.value,
-        type: mediaType.value,
-        userId: userId,
-        page: page,
-        size: size,
-      );
+  Future<List<MediaSummary>> fetchPage(int page, int size) => _lists.fetchList(
+    list: listType.value,
+    type: mediaType.value,
+    userId: userId,
+    page: page,
+    size: size,
+  );
 
   Future<void> setList(ListType value) async {
     if (value == listType.value) return;
@@ -67,7 +66,8 @@ class ListsController extends PaginatedController<MediaSummary> {
   Future<void> remove(MediaSummary item) async {
     if (!isOwn) return;
     final index = items.indexWhere(
-        (e) => e.mediaType == item.mediaType && e.id == item.id);
+      (e) => e.mediaType == item.mediaType && e.id == item.id,
+    );
     if (index < 0) return;
     items.removeAt(index);
     try {

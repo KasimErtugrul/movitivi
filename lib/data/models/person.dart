@@ -26,46 +26,46 @@ class Person {
   final String? profilePath;
 
   factory Person.fromJson(Map<String, dynamic> j) => Person(
-        id: asInt(j['id']),
-        name: (j['name'] as String?) ?? '',
-        biography: asStringOrNull(j['biography']),
-        birthday: parseDate(j['birthday']),
-        deathday: parseDate(j['deathday']),
-        gender: asIntOrNull(j['gender']),
-        knownForDepartment: asStringOrNull(j['known_for_department']),
-        placeOfBirth: asStringOrNull(j['place_of_birth']),
-        profilePath: asStringOrNull(j['profile_path']),
-      );
+    id: asInt(j['id']),
+    name: (j['name'] as String?) ?? '',
+    biography: asStringOrNull(j['biography']),
+    birthday: parseDate(j['birthday']),
+    deathday: parseDate(j['deathday']),
+    gender: asIntOrNull(j['gender']),
+    knownForDepartment: asStringOrNull(j['known_for_department']),
+    placeOfBirth: asStringOrNull(j['place_of_birth']),
+    profilePath: asStringOrNull(j['profile_path']),
+  );
 
   Map<String, dynamic> toDb() => {
-        'id': id,
-        'name': name,
-        'biography': biography,
-        'birthday': dateToDb(birthday),
-        'deathday': dateToDb(deathday),
-        'gender': gender,
-        'known_for_department': knownForDepartment,
-        'place_of_birth': placeOfBirth,
-        'profile_path': profilePath,
-      };
+    'id': id,
+    'name': name,
+    'biography': biography,
+    'birthday': dateToDb(birthday),
+    'deathday': dateToDb(deathday),
+    'gender': gender,
+    'known_for_department': knownForDepartment,
+    'place_of_birth': placeOfBirth,
+    'profile_path': profilePath,
+  };
 
   Person copyWith({String? biography}) => Person(
-        id: id,
-        name: name,
-        biography: biography ?? this.biography,
-        birthday: birthday,
-        deathday: deathday,
-        gender: gender,
-        knownForDepartment: knownForDepartment,
-        placeOfBirth: placeOfBirth,
-        profilePath: profilePath,
-      );
+    id: id,
+    name: name,
+    biography: biography ?? this.biography,
+    birthday: birthday,
+    deathday: deathday,
+    gender: gender,
+    knownForDepartment: knownForDepartment,
+    placeOfBirth: placeOfBirth,
+    profilePath: profilePath,
+  );
 
   MediaSummary toSummary() => MediaSummary(
-        mediaType: MediaType.person,
-        id: id,
-        title: name,
-        imagePath: profilePath,
-        subtitle: knownForDepartment,
-      );
+    mediaType: MediaType.person,
+    id: id,
+    title: name,
+    imagePath: profilePath,
+    subtitle: knownForDepartment,
+  );
 }

@@ -25,7 +25,8 @@ class MediaSearchController extends PaginatedController<MediaSummary> {
   Worker? _debounce;
 
   static String keyOf(MediaType type, int id) => '${type.value}:$id';
-  bool isShared(MediaSummary s) => sharedKeys.contains(keyOf(s.mediaType, s.id));
+  bool isShared(MediaSummary s) =>
+      sharedKeys.contains(keyOf(s.mediaType, s.id));
 
   /// Tür filtresi uygulanmış sonuçlar (Obx içinde kullan).
   List<MediaSummary> get visible => typeFilter.value == null
@@ -42,8 +43,11 @@ class MediaSearchController extends PaginatedController<MediaSummary> {
   void onInit() {
     super.onInit();
     state.value = ViewState.empty; // arama yapılana kadar boş
-    _debounce = debounce<String>(query, (_) => refreshList(),
-        time: const Duration(milliseconds: 400));
+    _debounce = debounce<String>(
+      query,
+      (_) => refreshList(),
+      time: const Duration(milliseconds: 400),
+    );
   }
 
   @override
@@ -59,7 +63,10 @@ class MediaSearchController extends PaginatedController<MediaSummary> {
       sharedKeys.clear();
       return const [];
     }
-    final results = await _tmdb.searchMulti(q, page: page + 1); // TMDB 1'den başlar
+    final results = await _tmdb.searchMulti(
+      q,
+      page: page + 1,
+    ); // TMDB 1'den başlar
     if (page == 0) sharedKeys.clear();
     await _markShared(results);
     return results;
@@ -68,8 +75,10 @@ class MediaSearchController extends PaginatedController<MediaSummary> {
   /// En iyi çaba: hata olursa rozet gösterilmez, arama yine çalışır.
   Future<void> _markShared(List<MediaSummary> results) async {
     for (final type in MediaType.values) {
-      final ids =
-          results.where((r) => r.mediaType == type).map((r) => r.id).toList();
+      final ids = results
+          .where((r) => r.mediaType == type)
+          .map((r) => r.id)
+          .toList();
       if (ids.isEmpty) continue;
       try {
         final taken = await _shares.sharedIds(type, ids);

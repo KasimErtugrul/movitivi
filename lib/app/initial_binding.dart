@@ -26,29 +26,45 @@ class InitialBinding extends Bindings {
     Get.put<TmdbClient>(TmdbClient(), permanent: true);
 
     final tmdb = Get.put<TmdbRepository>(
-        TmdbRepository(Get.find<TmdbClient>()),
-        permanent: true);
-    final lookups =
-        Get.put<LookupRepository>(LookupRepository(db), permanent: true);
+      TmdbRepository(Get.find<TmdbClient>()),
+      permanent: true,
+    );
+    final lookups = Get.put<LookupRepository>(
+      LookupRepository(db),
+      permanent: true,
+    );
     final cache = Get.put<MediaCacheRepository>(
-        MediaCacheRepository(db, tmdb),
-        permanent: true);
-    final shares = Get.put<ShareRepository>(ShareRepository(db, cache),
-        permanent: true);
+      MediaCacheRepository(db, tmdb),
+      permanent: true,
+    );
+    final shares = Get.put<ShareRepository>(
+      ShareRepository(db, cache),
+      permanent: true,
+    );
 
     Get.put<CommentRepository>(CommentRepository(db), permanent: true);
-    Get.put<ListRepository>(ListRepository(db, lookups, cache),
-        permanent: true);
-    final profiles =
-        Get.put<ProfileRepository>(ProfileRepository(db), permanent: true);
-    final follows =
-        Get.put<FollowRepository>(FollowRepository(db), permanent: true);
+    Get.put<ListRepository>(
+      ListRepository(db, lookups, cache),
+      permanent: true,
+    );
+    final profiles = Get.put<ProfileRepository>(
+      ProfileRepository(db),
+      permanent: true,
+    );
+    final follows = Get.put<FollowRepository>(
+      FollowRepository(db),
+      permanent: true,
+    );
     Get.put<AccountRepository>(AccountRepository(db), permanent: true);
-    Get.put<DiscoveryRepository>(DiscoveryRepository(tmdb, shares),
-        permanent: true);
+    Get.put<DiscoveryRepository>(
+      DiscoveryRepository(tmdb, shares),
+      permanent: true,
+    );
 
     // Oturum controller'ı: giriş/çıkışta profil, takip ve rıza durumunu yönetir.
-    Get.put<SessionController>(SessionController(auth, profiles, follows),
-        permanent: true);
+    Get.put<SessionController>(
+      SessionController(auth, profiles, follows),
+      permanent: true,
+    );
   }
 }

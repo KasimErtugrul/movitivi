@@ -10,21 +10,25 @@ import 'privacy_settings_controller.dart';
 class PrivacySettingsBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<PrivacySettingsController>(() => PrivacySettingsController(
-          Get.find<ProfileRepository>(),
-          Get.find<AccountRepository>(),
-          Get.find<AuthService>(),
-          Get.find<SessionController>(),
-        ));
+    Get.lazyPut<PrivacySettingsController>(
+      () => PrivacySettingsController(
+        Get.find<ProfileRepository>(),
+        Get.find<AccountRepository>(),
+        Get.find<AuthService>(),
+        Get.find<SessionController>(),
+      ),
+    );
   }
 }
 
 class EditProfileBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<EditProfileController>(() => EditProfileController(
-          Get.find<ProfileRepository>(),
-          Get.find<SessionController>(),
-        ));
+    Get.lazyPut<EditProfileController>(
+      () => EditProfileController(
+        Get.find<ProfileRepository>(),
+        Get.find<SessionController>(),
+      ),
+    );
   }
 }

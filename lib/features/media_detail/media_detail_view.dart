@@ -33,16 +33,16 @@ class _MediaDetailViewState extends State<MediaDetailView> {
     final type = args['type'] as MediaType;
     final id = args['id'] as int;
     _controller = Get.find<MediaDetailController>(
-        tag: MediaDetailController.tagFor(type, id));
+      tag: MediaDetailController.tagFor(type, id),
+    );
   }
 
   void _openDetail(MediaType type, int id, {MediaSummary? seed}) {
     if (type == _controller.mediaType && id == _controller.itemId) return;
-    Get.toNamed(Routes.mediaDetail, arguments: {
-      'type': type,
-      'id': id,
-      'summary': ?seed,
-    });
+    Get.toNamed(
+      Routes.mediaDetail,
+      arguments: {'type': type, 'id': id, 'summary': ?seed},
+    );
   }
 
   Future<void> _openShareFlow() async {
@@ -68,8 +68,11 @@ class _MediaDetailViewState extends State<MediaDetailView> {
     try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {
-      Get.snackbar('Fragman', 'Fragman linki açılamadı: youtu.be/$key',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar(
+        'Fragman',
+        'Fragman linki açılamadı: youtu.be/$key',
+        snackPosition: SnackPosition.BOTTOM,
+      );
     }
   }
 
@@ -189,9 +192,7 @@ class _Content extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         Text(
           overview,
-          style: Theme.of(context)
-              .textTheme
-              .bodyMedium
+          style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: AppColors.textMid, height: 1.6),
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -257,11 +258,14 @@ class _HeaderFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        color: AppColors.surfaceHigh,
-        alignment: Alignment.center,
-        child: const Icon(Icons.local_movies_rounded,
-            size: 56, color: AppColors.textMid),
-      );
+    color: AppColors.surfaceHigh,
+    alignment: Alignment.center,
+    child: const Icon(
+      Icons.local_movies_rounded,
+      size: 56,
+      color: AppColors.textMid,
+    ),
+  );
 }
 
 class _MediaHeader extends StatelessWidget {
@@ -289,9 +293,7 @@ class _MediaHeader extends StatelessWidget {
       children: [
         Text(
           controller.title,
-          style: Theme.of(context)
-              .textTheme
-              .headlineSmall
+          style: Theme.of(context).textTheme.headlineSmall
               ?.copyWith(fontWeight: FontWeight.w800),
         ),
         if (film?.tagline != null || show?.tagline != null) ...[
@@ -299,7 +301,9 @@ class _MediaHeader extends StatelessWidget {
           Text(
             film?.tagline ?? show!.tagline!,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textMid, fontStyle: FontStyle.italic),
+              color: AppColors.textMid,
+              fontStyle: FontStyle.italic,
+            ),
           ),
         ],
         const SizedBox(height: AppSpacing.sm),
@@ -311,22 +315,25 @@ class _MediaHeader extends StatelessWidget {
             if (meta.isNotEmpty)
               Text(
                 meta.join(' • '),
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
+                style: Theme.of(context).textTheme.bodyMedium
                     ?.copyWith(color: AppColors.textMid),
               ),
             if (vote != null)
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.star_rounded,
-                      size: 18, color: Color(0xFFF5C518)),
+                  const Icon(
+                    Icons.star_rounded,
+                    size: 18,
+                    color: Color(0xFFF5C518),
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     vote.toStringAsFixed(1),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700, color: AppColors.textHigh),
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textHigh,
+                    ),
                   ),
                 ],
               ),
@@ -344,9 +351,10 @@ class _MediaHeader extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   backgroundColor: AppColors.surfaceHigh,
                   labelStyle: const TextStyle(
-                      color: AppColors.textMid,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600),
+                    color: AppColors.textMid,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                   side: BorderSide.none,
                 ),
             ],
@@ -374,8 +382,7 @@ class _PersonHeader extends StatelessWidget {
     final meta = <String>[
       if (person?.knownForDepartment != null) person!.knownForDepartment!,
       if (person?.placeOfBirth != null) person!.placeOfBirth!,
-      if (person?.birthday != null)
-        _born(person!.birthday!, person.deathday),
+      if (person?.birthday != null) _born(person!.birthday!, person.deathday),
     ];
 
     return Column(
@@ -383,18 +390,14 @@ class _PersonHeader extends StatelessWidget {
       children: [
         Text(
           controller.title,
-          style: Theme.of(context)
-              .textTheme
-              .headlineSmall
+          style: Theme.of(context).textTheme.headlineSmall
               ?.copyWith(fontWeight: FontWeight.w800),
         ),
         if (meta.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
             meta.join(' • '),
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
+            style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: AppColors.textMid),
           ),
         ],
@@ -439,18 +442,23 @@ class _ActionBar extends StatelessWidget {
           else
             OutlinedButton.icon(
               onPressed: share != null
-                  ? () => Get.toNamed(Routes.comments,
-                      arguments: {'shareId': share.shareId})
+                  ? () => Get.toNamed(
+                      Routes.comments,
+                      arguments: {'shareId': share.shareId},
+                    )
                   : null,
               icon: const Icon(Icons.check_circle_outline),
               label: Text(
-                  share != null ? 'Önerilmiş — paylaşımı gör' : 'Önerilmiş'),
+                share != null ? 'Önerilmiş — paylaşımı gör' : 'Önerilmiş',
+              ),
             ),
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               for (final (i, t) in listTypes.indexed) ...[
-                Expanded(child: _ListToggle(controller: controller, list: t)),
+                Expanded(
+                  child: _ListToggle(controller: controller, list: t),
+                ),
                 if (i < listTypes.length - 1)
                   const SizedBox(width: AppSpacing.sm),
               ],
@@ -476,9 +484,12 @@ class _ListToggle extends StatelessWidget {
         onPressed: () => controller.toggleList(list),
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 44),
-          backgroundColor: selected ? AppColors.primarySoft : Colors.transparent,
+          backgroundColor: selected
+              ? AppColors.primarySoft
+              : Colors.transparent,
           side: BorderSide(
-              color: selected ? AppColors.primary : AppColors.outline),
+            color: selected ? AppColors.primary : AppColors.outline,
+          ),
         ),
         icon: Icon(
           selected ? Icons.check_rounded : Icons.add_rounded,
@@ -511,12 +522,10 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        title,
-        style: Theme.of(context)
-            .textTheme
-            .titleMedium
-            ?.copyWith(fontWeight: FontWeight.w800),
-      );
+    title,
+    style: Theme.of(context).textTheme.titleMedium
+        ?.copyWith(fontWeight: FontWeight.w800),
+  );
 }
 
 class _CastRow extends StatelessWidget {
@@ -568,9 +577,11 @@ class _CastCard extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: AppRadius.field,
                 child: url != null
-                    ? Image.network(url,
+                    ? Image.network(
+                        url,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const _AvatarFallback())
+                        errorBuilder: (_, __, ___) => const _AvatarFallback(),
+                      )
                     : const _AvatarFallback(),
               ),
             ),
@@ -579,9 +590,7 @@ class _CastCard extends StatelessWidget {
               member.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
+              style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
             if (member.character != null)
@@ -589,9 +598,7 @@ class _CastCard extends StatelessWidget {
                 member.character!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
+                style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: AppColors.textMid, fontSize: 11),
               ),
           ],
@@ -606,10 +613,10 @@ class _AvatarFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        color: AppColors.surfaceHigh,
-        alignment: Alignment.center,
-        child: const Icon(Icons.person_outline, color: AppColors.textMid),
-      );
+    color: AppColors.surfaceHigh,
+    alignment: Alignment.center,
+    child: const Icon(Icons.person_outline, color: AppColors.textMid),
+  );
 }
 
 class _Biography extends StatefulWidget {
@@ -638,9 +645,7 @@ class _BiographyState extends State<_Biography> {
         const SizedBox(height: AppSpacing.sm),
         Text(
           shown,
-          style: Theme.of(context)
-              .textTheme
-              .bodyMedium
+          style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: AppColors.textMid, height: 1.6),
         ),
         if (long)
@@ -718,9 +723,11 @@ class SummaryCard extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 poster != null
-                    ? Image.network(poster,
+                    ? Image.network(
+                        poster,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const _PosterFallback())
+                        errorBuilder: (_, __, ___) => const _PosterFallback(),
+                      )
                     : const _PosterFallback(),
                 if (badge != null)
                   Positioned(
@@ -728,7 +735,9 @@ class SummaryCard extends StatelessWidget {
                     left: AppSpacing.sm,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm, vertical: 3),
+                        horizontal: AppSpacing.sm,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.72),
                         borderRadius: BorderRadius.circular(999),
@@ -736,9 +745,10 @@ class SummaryCard extends StatelessWidget {
                       child: Text(
                         badge!,
                         style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700),
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -754,18 +764,14 @@ class SummaryCard extends StatelessWidget {
                   item.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleSmall
+                  style: Theme.of(context).textTheme.titleSmall
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 if (item.subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(
                     item.subtitle!,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
+                    style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: AppColors.textMid),
                   ),
                 ],
@@ -783,8 +789,8 @@ class _PosterFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        color: AppColors.surfaceHigh,
-        alignment: Alignment.center,
-        child: const Icon(Icons.movie_outlined, color: AppColors.textMid),
-      );
+    color: AppColors.surfaceHigh,
+    alignment: Alignment.center,
+    child: const Icon(Icons.movie_outlined, color: AppColors.textMid),
+  );
 }

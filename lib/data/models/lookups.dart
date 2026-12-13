@@ -2,18 +2,17 @@ import '../../core/utils/json_utils.dart';
 import 'media_type.dart';
 
 class ShareType {
-  const ShareType(
-      {required this.id, required this.slug, required this.label});
+  const ShareType({required this.id, required this.slug, required this.label});
 
   final int id;
   final String slug;
   final String label;
 
   factory ShareType.fromJson(Map<String, dynamic> j) => ShareType(
-        id: asInt(j['id']),
-        slug: j['slug'] as String,
-        label: j['label'] as String,
-      );
+    id: asInt(j['id']),
+    slug: j['slug'] as String,
+    label: j['label'] as String,
+  );
 }
 
 class MoodType {
@@ -30,11 +29,11 @@ class MoodType {
   final String label;
 
   factory MoodType.fromJson(Map<String, dynamic> j) => MoodType(
-        id: asInt(j['id']),
-        mediaType: MediaType.parse(j['media_type']),
-        slug: j['slug'] as String,
-        label: j['label'] as String,
-      );
+    id: asInt(j['id']),
+    mediaType: MediaType.parse(j['media_type']),
+    slug: j['slug'] as String,
+    label: j['label'] as String,
+  );
 }
 
 enum ListType {

@@ -20,13 +20,13 @@ class AccountRepository extends BaseRepository {
   ];
 
   Future<Map<String, dynamic>> exportMyData() => guard(() async {
-        final id = requireUid;
-        final out = <String, dynamic>{
-          'exported_at': DateTime.now().toUtc().toIso8601String(),
-        };
-        for (final (table, column) in _tables) {
-          out[table] = await db.from(table).select().eq(column, id);
-        }
-        return out;
-      });
+    final id = requireUid;
+    final out = <String, dynamic>{
+      'exported_at': DateTime.now().toUtc().toIso8601String(),
+    };
+    for (final (table, column) in _tables) {
+      out[table] = await db.from(table).select().eq(column, id);
+    }
+    return out;
+  });
 }

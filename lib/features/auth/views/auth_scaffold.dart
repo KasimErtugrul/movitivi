@@ -56,29 +56,26 @@ class AuthScaffold extends StatelessWidget {
                     Text(
                       'Movitivi',
                       textAlign: TextAlign.center,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
+                      style: Theme.of(context).textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     Text(
                       title,
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineSmall
+                      style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       subtitle,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
+                      style: Theme.of(context).textTheme.bodyMedium
                           ?.copyWith(color: AppColors.textMid),
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    Form(key: formKey, child: Column(children: children)),
+                    Form(
+                      key: formKey,
+                      child: Column(children: children),
+                    ),
                   ],
                 ),
               ),

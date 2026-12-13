@@ -7,6 +7,7 @@ class DiscoveryBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<DiscoveryController>(
-        () => DiscoveryController(Get.find<DiscoveryRepository>()));
+      () => DiscoveryController(Get.find<DiscoveryRepository>()),
+    );
   }
 }

@@ -17,8 +17,8 @@ class CommentsController extends PaginatedController<Comment> {
     required this.shareId,
     required CommentRepository comments,
     required SessionController session,
-  })  : _comments = comments,
-        _session = session;
+  }) : _comments = comments,
+       _session = session;
 
   final int shareId;
   final CommentRepository _comments;
@@ -74,11 +74,16 @@ class CommentsController extends PaginatedController<Comment> {
     loadingReplies.add(parentId);
     try {
       final page = more ? (_replyPage[parentId] ?? 0) : 0;
-      final fetched = await _comments.fetchReplies(parentId,
-          page: page, size: _replyPageSize);
+      final fetched = await _comments.fetchReplies(
+        parentId,
+        page: page,
+        size: _replyPageSize,
+      );
       _replyPage[parentId] = page + 1;
       _replyHasMore[parentId] = fetched.length >= _replyPageSize;
-      final current = more ? (replies[parentId] ?? const <Comment>[]) : const <Comment>[];
+      final current = more
+          ? (replies[parentId] ?? const <Comment>[])
+          : const <Comment>[];
       replies[parentId] = _merge(current, fetched);
     } catch (e) {
       handleError(e);
@@ -111,7 +116,8 @@ class CommentsController extends PaginatedController<Comment> {
       final created = await _comments.add(
         shareId: shareId,
         body: body,
-        parentId: target?.id, // yanıta yanıt verilirse veritabanı ana yoruma bağlar
+        parentId:
+            target?.id, // yanıta yanıt verilirse veritabanı ana yoruma bağlar
       );
       _insertCreated(created);
       replyTarget.value = null;
@@ -138,7 +144,9 @@ class CommentsController extends PaginatedController<Comment> {
     expanded.add(rootId);
     final existing = replies[rootId];
     if (existing == null) {
-      loadReplies(rootId); // henüz yüklenmemişse tümünü (yeni yanıt dahil) getir
+      loadReplies(
+        rootId,
+      ); // henüz yüklenmemişse tümünü (yeni yanıt dahil) getir
     } else {
       replies[rootId] = _merge(existing, [created]);
     }
@@ -146,7 +154,10 @@ class CommentsController extends PaginatedController<Comment> {
 
   Future<bool> edit(Comment comment, String body) async {
     if (!isMine(comment)) return false;
-    final updated = await run(() => _comments.edit(comment.id, body), busy: true);
+    final updated = await run(
+      () => _comments.edit(comment.id, body),
+      busy: true,
+    );
     if (updated == null) return false;
     _update(comment.id, (_) => updated);
     return true;
@@ -163,8 +174,10 @@ class CommentsController extends PaginatedController<Comment> {
       if (list != null) {
         replies[rootId] = list.where((c) => c.id != comment.id).toList();
       }
-      _update(rootId,
-          (c) => c.copyWith(replyCount: c.replyCount > 0 ? c.replyCount - 1 : 0));
+      _update(
+        rootId,
+        (c) => c.copyWith(replyCount: c.replyCount > 0 ? c.replyCount - 1 : 0),
+      );
     } else if (comment.replyCount > 0) {
       // Yanıtı olan yorum "silindi" olarak kalır.
       _update(comment.id, (c) => c.asDeleted());

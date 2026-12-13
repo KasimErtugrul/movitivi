@@ -5,6 +5,7 @@ import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/controllers/session_controller.dart';
 import '../auth/auth_controller.dart';
+import '../consent/consent_gate.dart';
 import '../discovery/discovery_view.dart';
 import '../feed/feed_view.dart';
 import '../lists/lists_view.dart';
@@ -27,21 +28,25 @@ class _HomeViewState extends State<HomeView> {
 
   static const _destinations = [
     _Dest(
-        icon: Icons.dynamic_feed_outlined,
-        selectedIcon: Icons.dynamic_feed,
-        label: 'Akış'),
+      icon: Icons.dynamic_feed_outlined,
+      selectedIcon: Icons.dynamic_feed,
+      label: 'Akış',
+    ),
     _Dest(
-        icon: Icons.explore_outlined,
-        selectedIcon: Icons.explore,
-        label: 'Keşif'),
+      icon: Icons.explore_outlined,
+      selectedIcon: Icons.explore,
+      label: 'Keşif',
+    ),
     _Dest(
-        icon: Icons.bookmark_outline,
-        selectedIcon: Icons.bookmark,
-        label: 'Listeler'),
+      icon: Icons.bookmark_outline,
+      selectedIcon: Icons.bookmark,
+      label: 'Listeler',
+    ),
     _Dest(
-        icon: Icons.person_outline,
-        selectedIcon: Icons.person,
-        label: 'Profil'),
+      icon: Icons.person_outline,
+      selectedIcon: Icons.person,
+      label: 'Profil',
+    ),
   ];
 
   @override
@@ -55,66 +60,89 @@ class _HomeViewState extends State<HomeView> {
     final size = MediaQuery.sizeOf(context);
     final wide = size.width >= 840;
 
-    final stack = Obx(() => IndexedStack(
-          index: _index.value,
-          children: [
-            const FeedView(),
-            const DiscoveryView(),
-            const ListsView(),
-            _ProfileTab(session: _session),
-          ],
-        ));
+    final stack = Obx(
+      () => IndexedStack(
+        index: _index.value,
+        children: [
+          const FeedView(),
+          const DiscoveryView(),
+          const ListsView(),
+          _ProfileTab(session: _session),
+        ],
+      ),
+    );
+
+    // Zorunlu rızalar güncel değilse ana ekranın üzerine kapatılamaz
+    // onay kapısı yerleşir (KVKK).
+    final body = Obx(() {
+      final consentPending =
+          _session.loggedIn.value && _session.consentRequired.value;
+      if (!consentPending) return stack;
+      return Stack(
+        children: [
+          stack,
+          ConsentGateView(session: _session),
+        ],
+      );
+    });
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: wide
           ? Row(
               children: [
-                Obx(() => NavigationRail(
-                      selectedIndex: _index.value,
-                      onDestinationSelected: (i) => _index.value = i,
-                      extended: size.width >= 1200,
-                      minExtendedWidth: 180,
-                      backgroundColor: AppColors.surface,
-                      indicatorColor: AppColors.primarySoft,
-                      selectedLabelTextStyle: const TextStyle(
-                          color: AppColors.primary, fontWeight: FontWeight.w700),
-                      unselectedLabelTextStyle:
-                          const TextStyle(color: AppColors.textMid),
-                      leading: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: _AppIcon(expanded: size.width >= 1200),
-                      ),
-                      destinations: [
-                        for (final d in _destinations)
-                          NavigationRailDestination(
-                            icon: Icon(d.icon),
-                            selectedIcon: Icon(d.selectedIcon),
-                            label: Text(d.label),
-                          ),
-                      ],
-                    )),
+                Obx(
+                  () => NavigationRail(
+                    selectedIndex: _index.value,
+                    onDestinationSelected: (i) => _index.value = i,
+                    extended: size.width >= 1200,
+                    minExtendedWidth: 180,
+                    backgroundColor: AppColors.surface,
+                    indicatorColor: AppColors.primarySoft,
+                    selectedLabelTextStyle: const TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    unselectedLabelTextStyle: const TextStyle(
+                      color: AppColors.textMid,
+                    ),
+                    leading: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: _AppIcon(expanded: size.width >= 1200),
+                    ),
+                    destinations: [
+                      for (final d in _destinations)
+                        NavigationRailDestination(
+                          icon: Icon(d.icon),
+                          selectedIcon: Icon(d.selectedIcon),
+                          label: Text(d.label),
+                        ),
+                    ],
+                  ),
+                ),
                 const VerticalDivider(width: 1),
-                Expanded(child: stack),
+                Expanded(child: body),
               ],
             )
           : Column(
               children: [
-                Expanded(child: stack),
-                Obx(() => NavigationBar(
-                      selectedIndex: _index.value,
-                      onDestinationSelected: (i) => _index.value = i,
-                      backgroundColor: AppColors.surface,
-                      indicatorColor: AppColors.primarySoft,
-                      destinations: [
-                        for (final d in _destinations)
-                          NavigationDestination(
-                            icon: Icon(d.icon),
-                            selectedIcon: Icon(d.selectedIcon),
-                            label: d.label,
-                          ),
-                      ],
-                    )),
+                Expanded(child: body),
+                Obx(
+                  () => NavigationBar(
+                    selectedIndex: _index.value,
+                    onDestinationSelected: (i) => _index.value = i,
+                    backgroundColor: AppColors.surface,
+                    indicatorColor: AppColors.primarySoft,
+                    destinations: [
+                      for (final d in _destinations)
+                        NavigationDestination(
+                          icon: Icon(d.icon),
+                          selectedIcon: Icon(d.selectedIcon),
+                          label: d.label,
+                        ),
+                    ],
+                  ),
+                ),
               ],
             ),
     );

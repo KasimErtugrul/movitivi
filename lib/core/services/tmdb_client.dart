@@ -5,8 +5,10 @@ import '../errors/app_exception.dart';
 
 class TmdbClient {
   TmdbClient({Dio? dio})
-      : _dio = dio ??
-            Dio(BaseOptions(
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
               baseUrl: 'https://api.themoviedb.org/3',
               connectTimeout: const Duration(seconds: 10),
               receiveTimeout: const Duration(seconds: 15),
@@ -15,7 +17,8 @@ class TmdbClient {
                 'accept': 'application/json',
               },
               queryParameters: {'language': Env.tmdbLanguage},
-            ));
+            ),
+          );
 
   final Dio _dio;
 

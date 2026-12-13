@@ -14,9 +14,9 @@ class CastMember {
   final String? profilePath;
 
   factory CastMember.fromTmdb(Map<String, dynamic> j) => CastMember(
-        personId: asInt(j['id']),
-        name: (j['name'] as String?) ?? '',
-        character: asStringOrNull(j['character']),
-        profilePath: asStringOrNull(j['profile_path']),
-      );
+    personId: asInt(j['id']),
+    name: (j['name'] as String?) ?? '',
+    character: asStringOrNull(j['character']),
+    profilePath: asStringOrNull(j['profile_path']),
+  );
 }

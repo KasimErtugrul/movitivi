@@ -76,8 +76,7 @@ ThemeData buildAppTheme() {
       fillColor: AppColors.surface,
       hintStyle: const TextStyle(color: AppColors.textMid),
       labelStyle: const TextStyle(color: AppColors.textMid),
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: AppRadius.field,
         borderSide: const BorderSide(color: AppColors.outline),

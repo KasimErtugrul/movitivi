@@ -8,10 +8,12 @@ import 'auth_controller.dart';
 class AuthBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<AuthController>(() => AuthController(
-          Get.find<AuthService>(),
-          Get.find<ProfileRepository>(),
-          Get.find<SessionController>(),
-        ));
+    Get.lazyPut<AuthController>(
+      () => AuthController(
+        Get.find<AuthService>(),
+        Get.find<ProfileRepository>(),
+        Get.find<SessionController>(),
+      ),
+    );
   }
 }

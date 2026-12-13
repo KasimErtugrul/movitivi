@@ -11,7 +11,8 @@ import 'profile_controller.dart';
 class ProfileBinding extends Bindings {
   @override
   void dependencies() {
-    final username = (Get.arguments as Map<String, dynamic>)['username'] as String;
+    final username =
+        (Get.arguments as Map<String, dynamic>)['username'] as String;
     Get.lazyPut<ProfileController>(
       () => ProfileController(
         username: username,

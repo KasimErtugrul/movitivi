@@ -15,62 +15,59 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircularProgressIndicator(),
-            if (message != null) ...[
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                message!,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: AppColors.textMid),
-              ),
-            ],
-          ],
-        ),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const CircularProgressIndicator(),
+        if (message != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            message!,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: AppColors.textMid),
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 class ErrorView extends StatelessWidget {
-  const ErrorView({
-    super.key,
-    required this.message,
-    this.onRetry,
-  });
+  const ErrorView({super.key, required this.message, this.onRetry});
 
   final String message;
   final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) => Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.error_outline,
-                  size: 48, color: Theme.of(context).colorScheme.error),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              if (onRetry != null) ...[
-                const SizedBox(height: AppSpacing.lg),
-                OutlinedButton.icon(
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Tekrar dene'),
-                ),
-              ],
-            ],
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 48,
+            color: Theme.of(context).colorScheme.error,
           ),
-        ),
-      );
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          if (onRetry != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Tekrar dene'),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 class EmptyView extends StatelessWidget {
@@ -87,36 +84,32 @@ class EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 56, color: AppColors.textMid),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              if (description != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  description!,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyMedium
-                      ?.copyWith(color: AppColors.textMid, height: 1.5),
-                ),
-              ],
-            ],
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 56, color: AppColors.textMid),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
-        ),
-      );
+          if (description != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              description!,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: AppColors.textMid, height: 1.5),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 /// PaginatedController tabanlı ekranlarda ortak durum seçici.
@@ -146,22 +139,22 @@ class StateSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Obx(() {
-        switch (state.value) {
-          case ViewState.loading:
-            return LoadingView(message: loadingMessage);
-          case ViewState.error:
-            return ErrorView(
-              message: errorMessage?.value ?? 'Bir sorun oluştu.',
-              onRetry: onRetry,
-            );
-          case ViewState.empty:
-            return EmptyView(
-              title: emptyTitle,
-              description: emptyDescription,
-              icon: emptyIcon,
-            );
-          case ViewState.success:
-            return builder(context);
-        }
-      });
+    switch (state.value) {
+      case ViewState.loading:
+        return LoadingView(message: loadingMessage);
+      case ViewState.error:
+        return ErrorView(
+          message: errorMessage?.value ?? 'Bir sorun oluştu.',
+          onRetry: onRetry,
+        );
+      case ViewState.empty:
+        return EmptyView(
+          title: emptyTitle,
+          description: emptyDescription,
+          icon: emptyIcon,
+        );
+      case ViewState.success:
+        return builder(context);
+    }
+  });
 }

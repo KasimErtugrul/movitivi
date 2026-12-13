@@ -105,9 +105,9 @@ class PrivacySettingsController extends BaseController {
   /// Kullanıcının tüm verisini okunaklı JSON metni olarak döndürür
   /// (dosyaya yazma/paylaşma arayüzün işi). Hata olursa null.
   Future<String?> exportData() => run(() async {
-        final data = await _account.exportMyData();
-        return const JsonEncoder.withIndent('  ').convert(data);
-      }, busy: true);
+    final data = await _account.exportMyData();
+    return const JsonEncoder.withIndent('  ').convert(data);
+  }, busy: true);
 
   /// Hesabı ve tüm verileri kalıcı siler. Arayüz önce açık bir onay almalı.
   Future<bool> deleteAccount() =>

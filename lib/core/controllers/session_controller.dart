@@ -57,7 +57,8 @@ class SessionController extends BaseController {
   void _onUserChanged(User? user) {
     final id = user?.id;
     loggedIn.value = id != null;
-    if (id == _loadedFor) return; // token yenilemesi gibi aynı kullanıcı olayları
+    if (id == _loadedFor)
+      return; // token yenilemesi gibi aynı kullanıcı olayları
     _loadedFor = id;
 
     if (id == null) {
@@ -102,7 +103,7 @@ class SessionController extends BaseController {
           c[slug]?.granted == true && c[slug]?.documentVersion == version;
       consentRequired.value =
           !ok(ConsentSlug.privacyNotice, Legal.privacyNoticeVersion) ||
-              !ok(ConsentSlug.terms, Legal.termsVersion);
+          !ok(ConsentSlug.terms, Legal.termsVersion);
     } catch (_) {
       // Okunamadıysa kullanıcıyı gereksiz yere engelleme.
     }
@@ -110,12 +111,14 @@ class SessionController extends BaseController {
 
   /// Onay ekranındaki "Kabul ediyorum" butonu için.
   Future<bool> acceptRequiredConsents() => attempt(() async {
-        await _profiles.setConsent(
-            ConsentSlug.privacyNotice, true, Legal.privacyNoticeVersion);
-        await _profiles.setConsent(
-            ConsentSlug.terms, true, Legal.termsVersion);
-        consentRequired.value = false;
-      }, busy: true);
+    await _profiles.setConsent(
+      ConsentSlug.privacyNotice,
+      true,
+      Legal.privacyNoticeVersion,
+    );
+    await _profiles.setConsent(ConsentSlug.terms, true, Legal.termsVersion);
+    consentRequired.value = false;
+  }, busy: true);
 
   /// Giriş gerektiren işlemlerden önce çağır. false dönerse işleme devam etme.
   Future<bool> ensureLoggedIn() async {
@@ -126,8 +129,11 @@ class SessionController extends BaseController {
       return ok && _auth.isLoggedIn;
     }
     try {
-      Get.snackbar('Giriş gerekli', 'Bu işlem için giriş yapmalısın.',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar(
+        'Giriş gerekli',
+        'Bu işlem için giriş yapmalısın.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } catch (_) {}
     return false;
   }

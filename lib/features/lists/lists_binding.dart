@@ -9,7 +9,9 @@ class ListsBinding extends Bindings {
   @override
   void dependencies() {
     final args = Get.arguments;
-    final userId = args is Map<String, dynamic> ? args['userId'] as String? : null;
+    final userId = args is Map<String, dynamic>
+        ? args['userId'] as String?
+        : null;
     Get.lazyPut<ListsController>(
       () => ListsController(
         userId: userId,

@@ -18,9 +18,9 @@ class ProfileController extends PaginatedController<FeedItem> {
     required ProfileRepository profiles,
     required ShareRepository shares,
     required SessionController session,
-  })  : _profiles = profiles,
-        _shares = shares,
-        _session = session;
+  }) : _profiles = profiles,
+       _shares = shares,
+       _session = session;
 
   final String username;
   final ProfileRepository _profiles;
@@ -134,6 +134,6 @@ class FollowListController extends PaginatedController<PublicProfile> {
   @override
   Future<List<PublicProfile>> fetchPage(int page, int size) =>
       mode == FollowListMode.followers
-          ? _follows.followersOf(userId, page: page, size: size)
-          : _follows.followingOf(userId, page: page, size: size);
+      ? _follows.followersOf(userId, page: page, size: size)
+      : _follows.followingOf(userId, page: page, size: size);
 }

@@ -71,9 +71,11 @@ class _ShareFlowViewState extends State<ShareFlowView> {
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   Get.back<bool>(result: true);
                   try {
-                    Get.snackbar('Paylaşıldı',
-                        'Önerin akışa eklendi, ilk yorumlar gelsin!',
-                        snackPosition: SnackPosition.BOTTOM);
+                    Get.snackbar(
+                      'Paylaşıldı',
+                      'Önerin akışa eklendi, ilk yorumlar gelsin!',
+                      snackPosition: SnackPosition.BOTTOM,
+                    );
                   } catch (_) {
                     // Overlay kapanırken snackbar gösterilemezse sessizce geç;
                     // sayfa zaten kapandı.
@@ -136,9 +138,7 @@ class _StepIndicator extends StatelessWidget {
               controller.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
+              style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
           const SizedBox(height: AppSpacing.md),
@@ -160,32 +160,34 @@ class _StepIndicator extends StatelessWidget {
   }
 
   Widget _step(int n, String label, bool active) => Column(
-        children: [
-          CircleAvatar(
-            radius: 12,
-            backgroundColor: active ? AppColors.primary : AppColors.surfaceHigh,
-            child: Text(
-              '$n',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: active ? Colors.white : AppColors.textMid,
-              ),
-            ),
+    children: [
+      CircleAvatar(
+        radius: 12,
+        backgroundColor: active ? AppColors.primary : AppColors.surfaceHigh,
+        child: Text(
+          '$n',
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: active ? Colors.white : AppColors.textMid,
           ),
-          const SizedBox(height: 2),
-          Text(label,
-              style: const TextStyle(fontSize: 11, color: AppColors.textMid)),
-        ],
-      );
+        ),
+      ),
+      const SizedBox(height: 2),
+      Text(
+        label,
+        style: const TextStyle(fontSize: 11, color: AppColors.textMid),
+      ),
+    ],
+  );
 
   Widget _line(bool active) => Expanded(
-        child: Container(
-          height: 2,
-          margin: const EdgeInsets.only(bottom: 16),
-          color: active ? AppColors.primary : AppColors.surfaceHigh,
-        ),
-      );
+    child: Container(
+      height: 2,
+      margin: const EdgeInsets.only(bottom: 16),
+      color: active ? AppColors.primary : AppColors.surfaceHigh,
+    ),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -204,26 +206,28 @@ class _MoodStep extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Bu içeriği hangi etiketle öneriyorsun?',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600)),
+          Text(
+            'Bu içeriği hangi etiketle öneriyorsun?',
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: AppSpacing.md),
-          Obx(() => Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  for (final m in controller.moods)
-                    ChoiceChip(
-                      label: Text(m.label),
-                      selected: controller.selectedMood.value?.id == m.id,
-                      onSelected: (_) => controller.selectMood(m),
-                      selectedColor: AppColors.primarySoft,
-                      labelStyle: const TextStyle(color: AppColors.textHigh),
-                    ),
-                ],
-              )),
+          Obx(
+            () => Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                for (final m in controller.moods)
+                  ChoiceChip(
+                    label: Text(m.label),
+                    selected: controller.selectedMood.value?.id == m.id,
+                    onSelected: (_) => controller.selectMood(m),
+                    selectedColor: AppColors.primarySoft,
+                    labelStyle: const TextStyle(color: AppColors.textHigh),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -246,24 +250,26 @@ class _TypeStep extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Yazın ne tür bir yazı?',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600)),
+          Text(
+            'Yazın ne tür bir yazı?',
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: AppSpacing.md),
-          Obx(() => Column(
-                children: [
-                  for (final t in controller.shareTypes)
-                    RadioListTile<int>(
-                      value: t.id,
-                      groupValue: controller.selectedType.value?.id,
-                      onChanged: (_) => controller.selectType(t),
-                      title: Text(t.label),
-                      activeColor: AppColors.primary,
-                    ),
-                ],
-              )),
+          Obx(
+            () => Column(
+              children: [
+                for (final t in controller.shareTypes)
+                  RadioListTile<int>(
+                    value: t.id,
+                    groupValue: controller.selectedType.value?.id,
+                    onChanged: (_) => controller.selectType(t),
+                    title: Text(t.label),
+                    activeColor: AppColors.primary,
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -284,13 +290,13 @@ class _WriteStep extends StatelessWidget {
   Widget build(BuildContext context) {
     // Controller metni arayüze yansıt (geri gelince korunur).
     if (text.text != controller.text.value) {
-      text
-        .value = text.value.copyWith(
-          text: controller.text.value,
-          selection: TextSelection.collapsed(
-              offset: controller.text.value.length),
-        );
-      }
+      text.value = text.value.copyWith(
+        text: controller.text.value,
+        selection: TextSelection.collapsed(
+          offset: controller.text.value.length,
+        ),
+      );
+    }
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
@@ -304,7 +310,8 @@ class _WriteStep extends StatelessWidget {
             autofocus: true,
             onChanged: controller.setText,
             decoration: const InputDecoration(
-              hintText: 'Neden izlenmeli? Ne hissettirdi? En az 150 '
+              hintText:
+                  'Neden izlenmeli? Ne hissettirdi? En az 150 '
                   'karakter yaz ki önerin akışta öne çıksın...',
               border: OutlineInputBorder(),
             ),
@@ -318,8 +325,8 @@ class _WriteStep extends StatelessWidget {
                   ? 'En az $remaining karakter daha yaz ($count/150)'
                   : '$count karakter',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color:
-                      remaining > 0 ? AppColors.textMid : AppColors.primary),
+                color: remaining > 0 ? AppColors.textMid : AppColors.primary,
+              ),
             );
           }),
         ],
@@ -370,8 +377,8 @@ class _BottomBar extends StatelessWidget {
                   onPressed: busy || !canGoNext
                       ? null
                       : isLast
-                          ? () => controller.submit()
-                          : () => controller.next(),
+                      ? () => controller.submit()
+                      : () => controller.next(),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     minimumSize: const Size(0, 48),
@@ -381,7 +388,10 @@ class _BottomBar extends StatelessWidget {
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white))
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : Text(isLast ? 'Paylaş' : 'İleri'),
                 ),
               ),
@@ -404,35 +414,32 @@ class _AlreadySharedPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.info_outline,
-                  size: 56, color: AppColors.textMid),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'Bu içerik zaten önerilmiş',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              const Text(
-                'Her içerikten yalnızca bir öneri yapılabilir. '
-                'Yorumlarını mevcut önerinin altına yazabilirsin.',
-                textAlign: TextAlign.center,
-                style: TextStyle(height: 1.5),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              FilledButton(
-                onPressed: () => Get.back<bool>(result: false),
-                child: const Text('Tamam'),
-              ),
-            ],
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.info_outline, size: 56, color: AppColors.textMid),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'Bu içerik zaten önerilmiş',
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
-        ),
-      );
+          const SizedBox(height: AppSpacing.sm),
+          const Text(
+            'Her içerikten yalnızca bir öneri yapılabilir. '
+            'Yorumlarını mevcut önerinin altına yazabilirsin.',
+            textAlign: TextAlign.center,
+            style: TextStyle(height: 1.5),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton(
+            onPressed: () => Get.back<bool>(result: false),
+            child: const Text('Tamam'),
+          ),
+        ],
+      ),
+    ),
+  );
 }

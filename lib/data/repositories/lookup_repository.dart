@@ -14,21 +14,32 @@ class LookupRepository extends BaseRepository {
   bool get isLoaded => _loaded;
 
   Future<void> load({bool force = false}) => guard(() async {
-        if (_loaded && !force) return;
+    if (_loaded && !force) return;
 
-        final shareRows = await db.from('share_types').select().order('id');
-        final moodRows = await db.from('mood_types').select().order('id');
-        final listRows = await db.from('list_types').select();
+    final shareRows = await db.from('share_types').select().order('id');
+    final moodRows = await db.from('mood_types').select().order('id');
+    final listRows = await db.from('list_types').select();
 
-        _shareTypes = shareRows.map(ShareType.fromJson).toList();
-        _moodTypes = moodRows.map(MoodType.fromJson).toList();
-        _listTypeIds = {
-          for (final r in listRows)
-            if (ListType.fromSlug(r['slug'] as String) != null)
-              ListType.fromSlug(r['slug'] as String)!: (r['id'] as num).toInt(),
-        };
-        _loaded = true;
-      });
+    _shareTypes = shareRows.map(ShareType.fromJson).toList();
+    _moodTypes = moodRows.map(MoodType.fromJson).toList();
+    _listTypeIds = {
+      for (final r in listRows)
+        if (ListType.fromSlug(r['slug'] as String) != null)
+          ListType.fromSlug(r['slug'] as String)!: (r['id'] as num).toInt(),
+    };
+    _loaded = true;
+  });
+
+  /// Lookup'ları ihtiyaç anında (tembel) yükler. Açılıştaki `load()` başarısız
+  /// olsa bile (bootstrap sessizce yutuyor) ilk kullanımda burada tekrar denenir.
+  Future<void> ensureLoaded() async {
+    if (_loaded) return;
+    try {
+      await load();
+    } catch (_) {
+      // Hata listTypeId()/listTypeFromId() üzerinden anlamlı mesajla düşer.
+    }
+  }
 
   List<ShareType> get shareTypes => _shareTypes;
 
@@ -45,7 +56,9 @@ class LookupRepository extends BaseRepository {
   int listTypeId(ListType type) {
     final id = _listTypeIds[type];
     if (id == null) {
-      throw StateError('list_types yüklenmedi, önce load() çağır.');
+      throw const ValidationException(
+        message: 'Liste türleri şu an yüklenemedi, tekrar dene.',
+      );
     }
     return id;
   }

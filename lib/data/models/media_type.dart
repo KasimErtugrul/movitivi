@@ -6,10 +6,10 @@ enum MediaType {
   String get value => name;
 
   String get label => switch (this) {
-        MediaType.movie => 'Film',
-        MediaType.tv => 'Dizi',
-        MediaType.person => 'Kişi',
-      };
+    MediaType.movie => 'Film',
+    MediaType.tv => 'Dizi',
+    MediaType.person => 'Kişi',
+  };
 
   static MediaType? tryParse(Object? raw) {
     for (final t in MediaType.values) {

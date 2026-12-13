@@ -46,16 +46,12 @@ class SplashView extends StatelessWidget {
                     SizedBox(height: size.height * 0.02),
                     Text(
                       'Movitivi',
-                      style: Theme.of(context)
-                          .textTheme
-                          .displaySmall
+                      style: Theme.of(context).textTheme.displaySmall
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     Text(
                       'İzlediklerini paylaş, önerileri keşfet',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
+                      style: Theme.of(context).textTheme.bodyMedium
                           ?.copyWith(color: AppColors.textMid),
                     ),
                   ],

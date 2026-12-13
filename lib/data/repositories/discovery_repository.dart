@@ -7,7 +7,7 @@ import 'tmdb_repository.dart';
 
 class DiscoveryRepository {
   DiscoveryRepository(this._tmdb, this._shares, {Random? random})
-      : _rng = random ?? Random();
+    : _rng = random ?? Random();
 
   final TmdbRepository _tmdb;
   final ShareRepository _shares;
@@ -38,8 +38,10 @@ class DiscoveryRepository {
           .toList();
       if (fresh.isEmpty) continue;
 
-      final taken =
-          await _shares.sharedIds(type, fresh.map((c) => c.id).toList());
+      final taken = await _shares.sharedIds(
+        type,
+        fresh.map((c) => c.id).toList(),
+      );
       found.addAll(fresh.where((c) => !taken.contains(c.id)));
     }
     return found.take(count).toList();

@@ -29,10 +29,10 @@ class MediaDetailController extends BaseController {
     required ListRepository lists,
     required SessionController session,
     this.seed,
-  })  : _tmdb = tmdb,
-        _shares = shares,
-        _lists = lists,
-        _session = session;
+  }) : _tmdb = tmdb,
+       _shares = shares,
+       _lists = lists,
+       _session = session;
 
   final MediaType mediaType;
   final int itemId;
@@ -135,14 +135,18 @@ class MediaDetailController extends BaseController {
 
   Future<void> _loadExtras() async {
     if (mediaType == MediaType.person) {
-      await _safe(() async => credits.assignAll(await _tmdb.getPersonCredits(itemId)));
+      await _safe(
+        () async => credits.assignAll(await _tmdb.getPersonCredits(itemId)),
+      );
       return;
     }
     // Kadro ve fragman bağımsız yüklenir; biri gelmezse sayfa yine çalışır.
     await Future.wait([
       _safe(() async => cast.assignAll(await _tmdb.getCast(mediaType, itemId))),
-      _safe(() async =>
-          trailerKey.value = await _tmdb.getTrailerKey(mediaType, itemId)),
+      _safe(
+        () async =>
+            trailerKey.value = await _tmdb.getTrailerKey(mediaType, itemId),
+      ),
     ]);
   }
 
@@ -155,8 +159,9 @@ class MediaDetailController extends BaseController {
   Future<void> _loadShareInfo() async {
     try {
       isShared.value = await _shares.isShared(mediaType, itemId);
-      share.value =
-          isShared.value ? await _shares.fetchShareForItem(mediaType, itemId) : null;
+      share.value = isShared.value
+          ? await _shares.fetchShareForItem(mediaType, itemId)
+          : null;
     } catch (_) {}
   }
 

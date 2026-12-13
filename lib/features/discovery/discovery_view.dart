@@ -76,8 +76,11 @@ class _DiscoveryViewState extends State<DiscoveryView> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline,
-                      size: 48, color: Theme.of(context).colorScheme.error),
+                  Icon(
+                    Icons.error_outline,
+                    size: 48,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
                     _controller.errorMessage.value ?? 'Bir sorun oluştu.',
@@ -95,10 +98,7 @@ class _DiscoveryViewState extends State<DiscoveryView> {
             ),
           );
         case ViewState.empty:
-          return const SizedBox(
-            height: 320,
-            child: EmptyPane(),
-          );
+          return const SizedBox(height: 320, child: EmptyPane());
         case ViewState.success:
           return GridView.builder(
             shrinkWrap: true,
@@ -130,39 +130,35 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
         children: [
-          Row(
-            children: [
-              Text(
-                'Keşif',
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const Spacer(),
-              Obx(
-                () => controller.isRefilling.value
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
           Text(
-            'Kimse tarafından önerilmemiş film ve dizileri keşfet.',
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: AppColors.textMid),
+            'Keşif',
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const Spacer(),
+          Obx(
+            () => controller.isRefilling.value
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const SizedBox.shrink(),
           ),
         ],
-      );
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      Text(
+        'Kimse tarafından önerilmemiş film ve dizileri keşfet.',
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: AppColors.textMid),
+      ),
+    ],
+  );
 }
 
 class _SearchBar extends StatelessWidget {
@@ -208,18 +204,18 @@ class EmptyPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.explore_off_outlined, size: 56, color: AppColors.textMid),
-          SizedBox(height: AppSpacing.md),
-          Text('Şimdilik gösterilecek aday yok'),
-          SizedBox(height: AppSpacing.sm),
-          Text(
-            'Aşağı çekerek yeniden dene ya da tür değiştir.',
-            style: TextStyle(color: AppColors.textMid),
-          ),
-        ],
-      );
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Icon(Icons.explore_off_outlined, size: 56, color: AppColors.textMid),
+      SizedBox(height: AppSpacing.md),
+      Text('Şimdilik gösterilecek aday yok'),
+      SizedBox(height: AppSpacing.sm),
+      Text(
+        'Aşağı çekerek yeniden dene ya da tür değiştir.',
+        style: TextStyle(color: AppColors.textMid),
+      ),
+    ],
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -246,19 +242,25 @@ class _DiscoveryCard extends StatelessWidget {
           // Postere tıklamak detay sayfasını açar.
           Expanded(
             child: InkWell(
-              onTap: () => Get.toNamed(Routes.mediaDetail, arguments: {
-                'type': item.mediaType,
-                'id': item.id,
-                'summary': item,
-              }),
+              onTap: () => Get.toNamed(
+                Routes.mediaDetail,
+                arguments: {
+                  'type': item.mediaType,
+                  'id': item.id,
+                  'summary': item,
+                },
+              ),
               child: poster != null
                   ? Image.network(
                       poster,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                          _PosterFallback(isPerson: item.mediaType == MediaType.person),
+                      errorBuilder: (_, __, ___) => _PosterFallback(
+                        isPerson: item.mediaType == MediaType.person,
+                      ),
                     )
-                  : _PosterFallback(isPerson: item.mediaType == MediaType.person),
+                  : _PosterFallback(
+                      isPerson: item.mediaType == MediaType.person,
+                    ),
             ),
           ),
           Padding(
@@ -267,18 +269,19 @@ class _DiscoveryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 InkWell(
-                  onTap: () => Get.toNamed(Routes.mediaDetail, arguments: {
-                    'type': item.mediaType,
-                    'id': item.id,
-                    'summary': item,
-                  }),
+                  onTap: () => Get.toNamed(
+                    Routes.mediaDetail,
+                    arguments: {
+                      'type': item.mediaType,
+                      'id': item.id,
+                      'summary': item,
+                    },
+                  ),
                   child: Text(
                     item.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall
+                    style: Theme.of(context).textTheme.titleSmall
                         ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -288,9 +291,7 @@ class _DiscoveryCard extends StatelessWidget {
                     item.subtitle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
+                    style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: AppColors.textMid),
                   ),
                 ],
@@ -317,15 +318,20 @@ class _DiscoveryCard extends StatelessWidget {
                           backgroundColor: AppColors.primarySoft,
                           foregroundColor: AppColors.primary,
                           textStyle: const TextStyle(
-                              fontSize: 13, fontWeight: FontWeight.w600),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         child: const Text('İlk öneri'),
                       ),
                     ),
                     IconButton(
                       tooltip: 'Geç',
-                      icon: const Icon(Icons.skip_next_rounded,
-                          size: 20, color: AppColors.textMid),
+                      icon: const Icon(
+                        Icons.skip_next_rounded,
+                        size: 20,
+                        color: AppColors.textMid,
+                      ),
                       onPressed: () => _dismiss(),
                     ),
                   ],
@@ -351,11 +357,11 @@ class _PosterFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        color: AppColors.surfaceHigh,
-        alignment: Alignment.center,
-        child: Icon(
-          isPerson ? Icons.person_outline : Icons.movie_outlined,
-          color: AppColors.textMid,
-        ),
-      );
+    color: AppColors.surfaceHigh,
+    alignment: Alignment.center,
+    child: Icon(
+      isPerson ? Icons.person_outline : Icons.movie_outlined,
+      color: AppColors.textMid,
+    ),
+  );
 }

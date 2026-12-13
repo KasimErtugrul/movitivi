@@ -73,8 +73,7 @@ class _LoginViewState extends State<LoginView> {
             ),
             onPressed: () => setState(() => _obscure = !_obscure),
           ),
-          validator: (v) =>
-              (v == null || v.isEmpty) ? 'Şifreni gir.' : null,
+          validator: (v) => (v == null || v.isEmpty) ? 'Şifreni gir.' : null,
         ),
         Align(
           alignment: Alignment.centerRight,
@@ -93,15 +92,15 @@ class _LoginViewState extends State<LoginView> {
                   child: Text(
                     _controller.errorMessage.value!,
                     style: TextStyle(
-                        color: Theme.of(context).colorScheme.error),
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ),
         ),
         Obx(
           () => FilledButton(
-            onPressed:
-                _controller.isBusy.value ? null : _submit,
+            onPressed: _controller.isBusy.value ? null : _submit,
             child: _controller.isBusy.value
                 ? const SizedBox(
                     width: 22,
@@ -121,11 +120,11 @@ class _LoginViewState extends State<LoginView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Hesabın yok mu?',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: AppColors.textMid)),
+            Text(
+              'Hesabın yok mu?',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: AppColors.textMid),
+            ),
             TextButton(
               onPressed: () => Get.offNamed(Routes.register),
               child: const Text('Kayıt ol'),

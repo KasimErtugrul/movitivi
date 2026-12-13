@@ -48,23 +48,23 @@ class Comment {
   String get authorName => fullName ?? username ?? '';
 
   factory Comment.fromJson(Map<String, dynamic> j) => Comment(
-        id: asInt(j['id']),
-        shareId: asInt(j['share_id']),
-        parentId: asIntOrNull(j['parent_id']),
-        userId: j['user_id'] as String?,
-        username: j['username'] as String?,
-        fullName: asStringOrNull(j['full_name']),
-        avatarUrl: asStringOrNull(j['avatar_url']),
-        replyToUserId: j['reply_to_user_id'] as String?,
-        replyToUsername: j['reply_to_username'] as String?,
-        body: j['body'] as String?,
-        isDeleted: j['is_deleted'] as bool? ?? false,
-        createdAt: parseTimestamp(j['created_at']),
-        editedAt: parseTimestampOrNull(j['edited_at']),
-        likeCount: asIntOrNull(j['like_count']) ?? 0,
-        replyCount: asIntOrNull(j['reply_count']) ?? 0,
-        likedByMe: j['liked_by_me'] as bool? ?? false,
-      );
+    id: asInt(j['id']),
+    shareId: asInt(j['share_id']),
+    parentId: asIntOrNull(j['parent_id']),
+    userId: j['user_id'] as String?,
+    username: j['username'] as String?,
+    fullName: asStringOrNull(j['full_name']),
+    avatarUrl: asStringOrNull(j['avatar_url']),
+    replyToUserId: j['reply_to_user_id'] as String?,
+    replyToUsername: j['reply_to_username'] as String?,
+    body: j['body'] as String?,
+    isDeleted: j['is_deleted'] as bool? ?? false,
+    createdAt: parseTimestamp(j['created_at']),
+    editedAt: parseTimestampOrNull(j['edited_at']),
+    likeCount: asIntOrNull(j['like_count']) ?? 0,
+    replyCount: asIntOrNull(j['reply_count']) ?? 0,
+    likedByMe: j['liked_by_me'] as bool? ?? false,
+  );
 
   Comment copyWith({
     String? body,
@@ -72,33 +72,32 @@ class Comment {
     int? replyCount,
     bool? likedByMe,
     DateTime? editedAt,
-  }) =>
-      Comment(
-        id: id,
-        shareId: shareId,
-        parentId: parentId,
-        userId: userId,
-        username: username,
-        fullName: fullName,
-        avatarUrl: avatarUrl,
-        replyToUserId: replyToUserId,
-        replyToUsername: replyToUsername,
-        body: body ?? this.body,
-        isDeleted: isDeleted,
-        createdAt: createdAt,
-        editedAt: editedAt ?? this.editedAt,
-        likeCount: likeCount ?? this.likeCount,
-        replyCount: replyCount ?? this.replyCount,
-        likedByMe: likedByMe ?? this.likedByMe,
-      );
+  }) => Comment(
+    id: id,
+    shareId: shareId,
+    parentId: parentId,
+    userId: userId,
+    username: username,
+    fullName: fullName,
+    avatarUrl: avatarUrl,
+    replyToUserId: replyToUserId,
+    replyToUsername: replyToUsername,
+    body: body ?? this.body,
+    isDeleted: isDeleted,
+    createdAt: createdAt,
+    editedAt: editedAt ?? this.editedAt,
+    likeCount: likeCount ?? this.likeCount,
+    replyCount: replyCount ?? this.replyCount,
+    likedByMe: likedByMe ?? this.likedByMe,
+  );
 
   /// Silinmiş görünümü: içerik ve yazar bilgisi kalkar, yanıt sayısı korunur.
   Comment asDeleted() => Comment(
-        id: id,
-        shareId: shareId,
-        parentId: parentId,
-        createdAt: createdAt,
-        isDeleted: true,
-        replyCount: replyCount,
-      );
+    id: id,
+    shareId: shareId,
+    parentId: parentId,
+    createdAt: createdAt,
+    isDeleted: true,
+    replyCount: replyCount,
+  );
 }

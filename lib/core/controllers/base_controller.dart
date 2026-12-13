@@ -42,8 +42,10 @@ abstract class BaseController extends GetxController {
   }
 
   /// Dönüş değeri olmayan işlemler için: başarılıysa true, hata olduysa false.
-  Future<bool> attempt(Future<void> Function() action,
-      {bool busy = false}) async {
+  Future<bool> attempt(
+    Future<void> Function() action, {
+    bool busy = false,
+  }) async {
     if (busy) isBusy.value = true;
     try {
       clearError();

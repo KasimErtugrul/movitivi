@@ -11,13 +11,15 @@ class ShareFlowBinding extends Bindings {
   @override
   void dependencies() {
     final args = Get.arguments as Map<String, dynamic>;
-    Get.lazyPut<ShareFlowController>(() => ShareFlowController(
-          mediaType: args['type'] as MediaType,
-          itemId: args['id'] as int,
-          title: (args['title'] as String?) ?? '',
-          lookups: Get.find<LookupRepository>(),
-          shares: Get.find<ShareRepository>(),
-          session: Get.find<SessionController>(),
-        ));
+    Get.lazyPut<ShareFlowController>(
+      () => ShareFlowController(
+        mediaType: args['type'] as MediaType,
+        itemId: args['id'] as int,
+        title: (args['title'] as String?) ?? '',
+        lookups: Get.find<LookupRepository>(),
+        shares: Get.find<ShareRepository>(),
+        session: Get.find<SessionController>(),
+      ),
+    );
   }
 }

@@ -15,44 +15,44 @@ class MediaCacheRepository extends BaseRepository {
   final TmdbRepository _tmdb;
 
   Future<void> ensureCached(MediaType type, int id) => guard(() async {
-        switch (type) {
-          case MediaType.movie:
-            if (!await _exists('films', id)) {
-              await cacheFilm(await _tmdb.getFilm(id));
-            }
-            break;
-          case MediaType.tv:
-            if (!await _exists('shows', id)) {
-              await cacheShow(await _tmdb.getShow(id));
-            }
-            break;
-          case MediaType.person:
-            if (!await _exists('people', id)) {
-              await cachePerson(await _tmdb.getPerson(id));
-            }
-            break;
+    switch (type) {
+      case MediaType.movie:
+        if (!await _exists('films', id)) {
+          await cacheFilm(await _tmdb.getFilm(id));
         }
-      });
+        break;
+      case MediaType.tv:
+        if (!await _exists('shows', id)) {
+          await cacheShow(await _tmdb.getShow(id));
+        }
+        break;
+      case MediaType.person:
+        if (!await _exists('people', id)) {
+          await cachePerson(await _tmdb.getPerson(id));
+        }
+        break;
+    }
+  });
 
   Future<void> cacheFilm(Film film) => guard(() async {
-        await db
-            .from('films')
-            .upsert(film.toDb(), onConflict: 'id', ignoreDuplicates: true);
-        await _linkGenres('film_genres', 'film_id', film.id, film.genres);
-      });
+    await db
+        .from('films')
+        .upsert(film.toDb(), onConflict: 'id', ignoreDuplicates: true);
+    await _linkGenres('film_genres', 'film_id', film.id, film.genres);
+  });
 
   Future<void> cacheShow(Show show) => guard(() async {
-        await db
-            .from('shows')
-            .upsert(show.toDb(), onConflict: 'id', ignoreDuplicates: true);
-        await _linkGenres('show_genres', 'show_id', show.id, show.genres);
-      });
+    await db
+        .from('shows')
+        .upsert(show.toDb(), onConflict: 'id', ignoreDuplicates: true);
+    await _linkGenres('show_genres', 'show_id', show.id, show.genres);
+  });
 
   Future<void> cachePerson(Person person) => guard(() async {
-        await db
-            .from('people')
-            .upsert(person.toDb(), onConflict: 'id', ignoreDuplicates: true);
-      });
+    await db
+        .from('people')
+        .upsert(person.toDb(), onConflict: 'id', ignoreDuplicates: true);
+  });
 
   Future<bool> _exists(String table, int id) async {
     final row = await db.from(table).select('id').eq('id', id).maybeSingle();
@@ -67,13 +67,15 @@ class MediaCacheRepository extends BaseRepository {
   ) async {
     if (genres.isEmpty) return;
     try {
-      await db.from(table).upsert(
-        [
-          for (final g in genres) {ownerColumn: ownerId, 'genre_id': g.id},
-        ],
-        onConflict: '$ownerColumn,genre_id',
-        ignoreDuplicates: true,
-      );
+      await db
+          .from(table)
+          .upsert(
+            [
+              for (final g in genres) {ownerColumn: ownerId, 'genre_id': g.id},
+            ],
+            onConflict: '$ownerColumn,genre_id',
+            ignoreDuplicates: true,
+          );
     } on PostgrestException {
       // genres tablosu seed edilmemişse sessizce geç.
     }

@@ -63,7 +63,7 @@ class _RegisterViewState extends State<RegisterView> {
         Get.snackbar(
           'E-postanı doğrula',
           '${_email.text} adresine gönderdiğimiz bağlantıyla hesabını '
-          'doğruladıktan sonra giriş yapabilirsin.',
+              'doğruladıktan sonra giriş yapabilirsin.',
           snackPosition: SnackPosition.BOTTOM,
           duration: const Duration(seconds: 6),
         );
@@ -162,8 +162,9 @@ class _RegisterViewState extends State<RegisterView> {
             ),
             onPressed: () => setState(() => _obscure = !_obscure),
           ),
-          validator: (v) =>
-              (v == null || v.length < 6) ? 'Şifre en az 6 karakter olmalı.' : null,
+          validator: (v) => (v == null || v.length < 6)
+              ? 'Şifre en az 6 karakter olmalı.'
+              : null,
         ),
         // Rıza onayları
         CheckboxListTile(
@@ -206,15 +207,17 @@ class _RegisterViewState extends State<RegisterView> {
                   child: Text(
                     _controller.errorMessage.value!,
                     style: TextStyle(
-                        color: Theme.of(context).colorScheme.error),
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ),
         ),
         Obx(
           () => FilledButton(
-            onPressed:
-                (_controller.isBusy.value || !_acceptedTerms) ? null : _submit,
+            onPressed: (_controller.isBusy.value || !_acceptedTerms)
+                ? null
+                : _submit,
             child: _controller.isBusy.value
                 ? const SizedBox(
                     width: 22,
@@ -228,11 +231,11 @@ class _RegisterViewState extends State<RegisterView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Zaten hesabın var mı?',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: AppColors.textMid)),
+            Text(
+              'Zaten hesabın var mı?',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: AppColors.textMid),
+            ),
             TextButton(
               onPressed: () => Get.offNamed(Routes.login),
               child: const Text('Giriş yap'),
@@ -257,8 +260,10 @@ class _RegisterViewState extends State<RegisterView> {
       case UsernameStatus.available:
         return const Icon(Icons.check_circle_outline, color: Colors.green);
       case UsernameStatus.taken:
-        return Icon(Icons.error_outline,
-            color: Theme.of(Get.context!).colorScheme.error);
+        return Icon(
+          Icons.error_outline,
+          color: Theme.of(Get.context!).colorScheme.error,
+        );
       default:
         return null;
     }

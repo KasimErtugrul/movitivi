@@ -58,9 +58,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
             '${_email.text} adresine sıfırlama bağlantısı gönderdik. '
             'E-posta gelmezse spam klasörüne bak.',
             textAlign: TextAlign.center,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
+            style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: AppColors.textMid),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -83,7 +81,8 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                   child: Text(
                     _controller.errorMessage.value!,
                     style: TextStyle(
-                        color: Theme.of(context).colorScheme.error),
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ),

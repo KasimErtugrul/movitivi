@@ -49,15 +49,20 @@ class EditProfileController extends BaseController {
       return false;
     }
     if (!UsernameChecker.isValid(username)) {
-      handleError(const ValidationException(
-          message:
-              'Kullanıcı adı 3-20 karakter olmalı; harf, rakam ve alt çizgi içerebilir.'));
+      handleError(
+        const ValidationException(
+          message: 'Kullanıcı adı 3-20 karakter olmalı; harf, rakam ve alt çizgi içerebilir.',
+        ),
+      );
       return false;
     }
     if (username.trim() != me.username &&
         usernameChecker.status.value == UsernameStatus.taken) {
-      handleError(const ValidationException(
-          message: 'Bu kullanıcı adı başkası tarafından kullanılıyor.'));
+      handleError(
+        const ValidationException(
+          message: 'Bu kullanıcı adı başkası tarafından kullanılıyor.',
+        ),
+      );
       return false;
     }
 
@@ -66,8 +71,9 @@ class EditProfileController extends BaseController {
         username: username.trim() != me.username ? username.trim() : null,
         name: name.trim() != me.name ? name : null,
         surname: surname.trim() != me.surname ? surname : null,
-        avatarUrl:
-            (avatarUrl != null && avatarUrl != me.avatarUrl) ? avatarUrl : null,
+        avatarUrl: (avatarUrl != null && avatarUrl != me.avatarUrl)
+            ? avatarUrl
+            : null,
       );
       await _session.reloadProfile();
     }, busy: true);

@@ -22,7 +22,5 @@ DateTime parseTimestamp(Object? v) => DateTime.parse(v as String).toLocal();
 DateTime? parseTimestampOrNull(Object? v) =>
     v == null ? null : DateTime.parse(v as String).toLocal();
 
-String escapeLike(String input) => input
-    .replaceAll(r'\', r'\\')
-    .replaceAll('%', r'\%')
-    .replaceAll('_', r'\_');
+String escapeLike(String input) =>
+    input.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');

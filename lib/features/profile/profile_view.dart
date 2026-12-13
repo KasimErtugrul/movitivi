@@ -111,8 +111,11 @@ class _ProfileViewState extends State<ProfileView> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline,
-                      size: 48, color: Theme.of(context).colorScheme.error),
+                  Icon(
+                    Icons.error_outline,
+                    size: 48,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
                     c.errorMessage.value ?? 'Bir sorun oluştu.',
@@ -137,7 +140,7 @@ class _ProfileViewState extends State<ProfileView> {
               description: c.isMe
                   ? 'İlk önerini paylaş: keşif sekmesinden bir içerik seç.'
                   : '${c.profile.value?.displayName ?? '@${c.username}'} '
-                      'henüz bir şey paylaşmamış.',
+                        'henüz bir şey paylaşmamış.',
               icon: Icons.movie_filter_outlined,
             ),
           );
@@ -146,32 +149,36 @@ class _ProfileViewState extends State<ProfileView> {
           return SliverPadding(
             padding: const EdgeInsets.only(bottom: AppSpacing.lg),
             sliver: SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, i) {
-                  if (i >= count) {
-                    return Obx(
-                      () => c.isLoadingMore.value
-                          ? const Padding(
-                              padding: EdgeInsets.all(16),
-                              child: Center(
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                            )
-                          : const SizedBox.shrink(),
-                    );
-                  }
-                  final item = c.items[i];
-                  return FeedCard(
-                    item: item,
-                    isMine: c.isMe,
-                    onToggleAgreement: () => _toggleAgreement(c, item),
-                    onOpenComments: () => Get.toNamed(Routes.comments,
-                        arguments: {'shareId': item.shareId}),
+              delegate: SliverChildBuilderDelegate((context, i) {
+                if (i >= count) {
+                  return Obx(
+                    () => c.isLoadingMore.value
+                        ? const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Center(
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
                   );
-                },
-                childCount: count + 1,
-              ),
+                }
+                final item = c.items[i];
+                return FeedCard(
+                  item: item,
+                  isMine: c.isMe,
+                  onToggleAgreement: () => _toggleAgreement(c, item),
+                  onOpenComments: () => Get.toNamed(
+                    Routes.comments,
+                    arguments: {'shareId': item.shareId},
+                  ),
+                  onOpenProfile: c.isMe
+                      ? null
+                      : () => Get.toNamed(
+                          Routes.profile,
+                          arguments: {'username': item.username},
+                        ),
+                );
+              }, childCount: count + 1),
             ),
           );
       }
@@ -253,8 +260,11 @@ class _Header extends StatelessWidget {
                       ? NetworkImage(profile.avatarUrl!)
                       : null,
                   child: profile.avatarUrl == null
-                      ? const Icon(Icons.person_rounded,
-                          size: 32, color: AppColors.textMid)
+                      ? const Icon(
+                          Icons.person_rounded,
+                          size: 32,
+                          color: AppColors.textMid,
+                        )
                       : null,
                 ),
                 const SizedBox(width: AppSpacing.md),
@@ -264,16 +274,12 @@ class _Header extends StatelessWidget {
                     children: [
                       Text(
                         profile.displayName,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleLarge
+                        style: Theme.of(context).textTheme.titleLarge
                             ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       Text(
                         '@${profile.username}',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
+                        style: Theme.of(context).textTheme.bodyMedium
                             ?.copyWith(color: AppColors.textMid),
                       ),
                     ],
@@ -287,11 +293,50 @@ class _Header extends StatelessWidget {
               children: [
                 _Stat(value: stats.shares, label: 'öneri'),
                 const SizedBox(width: AppSpacing.lg),
-                _Stat(value: stats.followers, label: 'takipçi'),
+                _Stat(
+                  value: stats.followers,
+                  label: 'takipçi',
+                  onTap: () => Get.toNamed(
+                    Routes.followList,
+                    arguments: {
+                      'userId': profile.id,
+                      'mode': FollowListMode.followers,
+                    },
+                  ),
+                ),
                 const SizedBox(width: AppSpacing.lg),
-                _Stat(value: stats.following, label: 'takip'),
+                _Stat(
+                  value: stats.following,
+                  label: 'takip',
+                  onTap: () => Get.toNamed(
+                    Routes.followList,
+                    arguments: {
+                      'userId': profile.id,
+                      'mode': FollowListMode.following,
+                    },
+                  ),
+                ),
               ],
             ),
+            // Başkasının profiliyse listelerine ve paylaşımlarına gitmek için kısayol.
+            if (!controller.isMe) ...[
+              const SizedBox(height: AppSpacing.md),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    side: const BorderSide(color: AppColors.outline),
+                  ),
+                  onPressed: () => Get.toNamed(
+                    Routes.userLists,
+                    arguments: {'userId': profile.id},
+                  ),
+                  icon: const Icon(Icons.bookmark_outline, size: 18),
+                  label: const Text('Listelerini gör'),
+                ),
+              ),
+            ],
           ],
         );
       }),
@@ -302,15 +347,20 @@ class _Header extends StatelessWidget {
     final c = controller;
     return Obx(() {
       if (c.isMe) {
-        return IconButton(
-          tooltip: 'Ayarlar',
-          icon: const Icon(Icons.settings_outlined),
-          onPressed: () {
-            Get.snackbar(
-                'Yakında', 'Profil düzenleme ve ayarlar ekranı bir sonraki '
-                'sürümde geliyor.',
-                snackPosition: SnackPosition.BOTTOM);
-          },
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: 'Profili düzenle',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => Get.toNamed(Routes.editProfile),
+            ),
+            IconButton(
+              tooltip: 'Gizlilik ve hesap ayarları',
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => Get.toNamed(Routes.privacySettings),
+            ),
+          ],
         );
       }
       final following = c.isFollowing;
@@ -329,29 +379,42 @@ class _Header extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
+  const _Stat({required this.value, required this.label, this.onTap});
 
   final int value;
   final String label;
 
+  /// Takipçi/takip sayaçlarında profilin ilgili listesine gider.
+  final VoidCallback? onTap;
+
   @override
-  Widget build(BuildContext context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '$value',
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          Text(
-            label,
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: AppColors.textMid),
-          ),
-        ],
-      );
+  Widget build(BuildContext context) {
+    final text = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '$value',
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: AppColors.textMid),
+        ),
+      ],
+    );
+    if (onTap == null) return text;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: text,
+      ),
+    );
+  }
 }

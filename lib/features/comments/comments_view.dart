@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/controllers/view_state.dart';
+import '../../core/widgets/report_dialog.dart';
 import '../../data/models/comment.dart';
 import 'comments_controller.dart';
 
@@ -26,8 +28,9 @@ class _CommentsViewState extends State<CommentsView> {
   void initState() {
     super.initState();
     final shareId = (Get.arguments as Map<String, dynamic>)['shareId'] as int;
-    _controller =
-        Get.find<CommentsController>(tag: CommentsController.tagFor(shareId));
+    _controller = Get.find<CommentsController>(
+      tag: CommentsController.tagFor(shareId),
+    );
     _scroll.addListener(_onScroll);
   }
 
@@ -62,8 +65,11 @@ class _CommentsViewState extends State<CommentsView> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline,
-                      size: 48, color: Theme.of(context).colorScheme.error),
+                  Icon(
+                    Icons.error_outline,
+                    size: 48,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
                     _controller.errorMessage.value ?? 'Bir sorun oluştu.',
@@ -100,8 +106,11 @@ class _CommentsViewState extends State<CommentsView> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.chat_bubble_outline_rounded,
-                size: 56, color: AppColors.textMid),
+            Icon(
+              Icons.chat_bubble_outline_rounded,
+              size: 56,
+              color: AppColors.textMid,
+            ),
             SizedBox(height: AppSpacing.md),
             Text('İlk yorumu sen yaz!'),
           ],
@@ -120,7 +129,9 @@ class _CommentsViewState extends State<CommentsView> {
             () => _controller.isLoadingMore.value
                 ? const Padding(
                     padding: EdgeInsets.all(16),
-                    child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                    child: Center(
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
                   )
                 : const SizedBox.shrink(),
           );
@@ -166,82 +177,95 @@ class CommentTile extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CircleAvatar(
-                radius: 14,
-                backgroundColor: AppColors.surfaceHigh,
-                backgroundImage: comment.avatarUrl != null
-                    ? NetworkImage(comment.avatarUrl!)
-                    : null,
-                child: comment.avatarUrl == null
-                    ? const Icon(Icons.person_rounded,
-                        size: 15, color: AppColors.textMid)
-                    : null,
-              ),
-              const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            comment.authorName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
+                // Yazar bilgisi: dokununca profil sayfasına gider.
+                child: InkWell(
+                  onTap: comment.isDeleted || comment.username == null
+                      ? null
+                      : () => Get.toNamed(
+                          Routes.profile,
+                          arguments: {'username': comment.username},
                         ),
-                        if (comment.replyToUsername != null) ...[
-                          const SizedBox(width: 4),
-                          Text(
-                            '→ @${comment.replyToUsername}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(color: AppColors.primary),
-                          ),
-                        ],
-                        const SizedBox(width: 6),
-                        Text(
-                          _date,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: AppColors.textMid),
-                        ),
-                        if (comment.isEdited && !deleted) ...[
-                          const SizedBox(width: 4),
-                          Text('· düzenlendi',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: AppColors.textMid)),
-                        ],
-                      ],
-                    ),
-                    if (deleted)
-                      Text(
-                        'Bu yorum silindi.',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.copyWith(
+                  borderRadius: AppRadius.field,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CircleAvatar(
+                        radius: 14,
+                        backgroundColor: AppColors.surfaceHigh,
+                        backgroundImage: comment.avatarUrl != null
+                            ? NetworkImage(comment.avatarUrl!)
+                            : null,
+                        child: comment.avatarUrl == null
+                            ? const Icon(
+                                Icons.person_rounded,
+                                size: 15,
                                 color: AppColors.textMid,
-                                fontStyle: FontStyle.italic),
-                      )
-                    else
-                      Text(
-                        comment.body ?? '',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.copyWith(height: 1.4),
+                              )
+                            : null,
                       ),
-                  ],
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    comment.authorName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                                if (comment.replyToUsername != null) ...[
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '→ @${comment.replyToUsername}',
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(color: AppColors.primary),
+                                  ),
+                                ],
+                                const SizedBox(width: 6),
+                                Text(
+                                  _date,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: AppColors.textMid),
+                                ),
+                                if (comment.isEdited && !deleted) ...[
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '· düzenlendi',
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(color: AppColors.textMid),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            if (deleted)
+                              Text(
+                                'Bu yorum silindi.',
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: AppColors.textMid,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                              )
+                            else
+                              Text(
+                                comment.body ?? '',
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(height: 1.4),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               if (!deleted) _menu(context),
@@ -266,14 +290,16 @@ class CommentTile extends StatelessWidget {
                     icon: const Icon(Icons.reply_rounded, size: 16),
                     label: const Text('Yanıtla'),
                     style: TextButton.styleFrom(
-                        foregroundColor: AppColors.textMid,
-                        visualDensity: VisualDensity.compact),
+                      foregroundColor: AppColors.textMid,
+                      visualDensity: VisualDensity.compact,
+                    ),
                   ),
                 ],
               ],
             ),
             // Yanıtlar (sadece ana yorumda)
-            if (!isReply) _RepliesSection(controller: controller, root: comment),
+            if (!isReply)
+              _RepliesSection(controller: controller, root: comment),
           ],
         ],
       ),
@@ -286,35 +312,47 @@ class CommentTile extends StatelessWidget {
   }
 
   Widget _menu(BuildContext context) => PopupMenuButton<String>(
-        icon: const Icon(Icons.more_vert_rounded,
-            size: 18, color: AppColors.textMid),
-        onSelected: (v) => _onMenu(context, v),
-        itemBuilder: (_) => [
-          if (controller.isMine(comment)) ...[
-            const PopupMenuItem(
-                value: 'edit',
-                child: Row(children: [
-                  Icon(Icons.edit_outlined, size: 18),
-                  SizedBox(width: 8),
-                  Text('Düzenle'),
-                ])),
-            const PopupMenuItem(
-                value: 'delete',
-                child: Row(children: [
-                  Icon(Icons.delete_outline, size: 18),
-                  SizedBox(width: 8),
-                  Text('Sil'),
-                ])),
-          ] else
-            const PopupMenuItem(
-                value: 'report',
-                child: Row(children: [
-                  Icon(Icons.flag_outlined, size: 18),
-                  SizedBox(width: 8),
-                  Text('Bildir'),
-                ])),
-        ],
-      );
+    icon: const Icon(
+      Icons.more_vert_rounded,
+      size: 18,
+      color: AppColors.textMid,
+    ),
+    onSelected: (v) => _onMenu(context, v),
+    itemBuilder: (_) => [
+      if (controller.isMine(comment)) ...[
+        const PopupMenuItem(
+          value: 'edit',
+          child: Row(
+            children: [
+              Icon(Icons.edit_outlined, size: 18),
+              SizedBox(width: 8),
+              Text('Düzenle'),
+            ],
+          ),
+        ),
+        const PopupMenuItem(
+          value: 'delete',
+          child: Row(
+            children: [
+              Icon(Icons.delete_outline, size: 18),
+              SizedBox(width: 8),
+              Text('Sil'),
+            ],
+          ),
+        ),
+      ] else
+        const PopupMenuItem(
+          value: 'report',
+          child: Row(
+            children: [
+              Icon(Icons.flag_outlined, size: 18),
+              SizedBox(width: 8),
+              Text('Bildir'),
+            ],
+          ),
+        ),
+    ],
+  );
 
   Future<void> _onMenu(BuildContext context, String action) async {
     switch (action) {
@@ -327,7 +365,7 @@ class CommentTile extends StatelessWidget {
           middleText: comment.isReply
               ? 'Bu yanıtı silmek istediğinden emin misin?'
               : 'Bu yorumu silmek istediğinden emin misin? '
-                  'Yanıtları varsa "silindi" olarak görünmeye devam eder.',
+                    'Yanıtları varsa "silindi" olarak görünmeye devam eder.',
           textCancel: 'Vazgeç',
           textConfirm: 'Sil',
           confirmTextColor: Colors.white,
@@ -338,10 +376,15 @@ class CommentTile extends StatelessWidget {
           },
         );
       case 'report':
-        final ok = await controller.report(comment);
+        final reason = await showReportDialog(context, title: 'Yorumu bildir');
+        if (reason == null) return; // vazgeçildi
+        final ok = await controller.report(comment, reason: reason);
         if (ok) {
-          Get.snackbar('Bildirildi', 'Bu yorumu bildirdiğin için teşekkürler.',
-              snackPosition: SnackPosition.BOTTOM);
+          Get.snackbar(
+            'Bildirildi',
+            'Bu yorumu bildirdiğin için teşekkürler.',
+            snackPosition: SnackPosition.BOTTOM,
+          );
         }
     }
   }
@@ -384,30 +427,28 @@ class _LikeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                liked ? Icons.favorite : Icons.favorite_outline,
-                size: 16,
-                color: liked ? Colors.redAccent : AppColors.textMid,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                '$count',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: AppColors.textMid),
-              ),
-            ],
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(8),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            liked ? Icons.favorite : Icons.favorite_outline,
+            size: 16,
+            color: liked ? Colors.redAccent : AppColors.textMid,
           ),
-        ),
-      );
+          const SizedBox(width: 4),
+          Text(
+            '$count',
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: AppColors.textMid),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -434,8 +475,7 @@ class _RepliesSection extends StatelessWidget {
             InkWell(
               onTap: () => controller.toggleReplies(root),
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
                 child: Row(
                   children: [
                     Icon(
@@ -450,12 +490,10 @@ class _RepliesSection extends StatelessWidget {
                       expanded
                           ? 'Yanıtları gizle'
                           : '${root.replyCount} yanıtı gör',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w600),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     if (loading) ...[
                       const SizedBox(width: 8),
@@ -472,11 +510,7 @@ class _RepliesSection extends StatelessWidget {
           ],
           if (expanded && list != null) ...[
             for (final r in list)
-              CommentTile(
-                controller: controller,
-                comment: r,
-                isReply: true,
-              ),
+              CommentTile(controller: controller, comment: r, isReply: true),
             if (controller.hasMoreReplies(root.id))
               TextButton(
                 onPressed: () => controller.loadReplies(root.id, more: true),
@@ -520,20 +554,27 @@ class _Composer extends StatelessWidget {
                 width: double.infinity,
                 color: AppColors.primarySoft,
                 padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md, vertical: 6),
+                  horizontal: AppSpacing.md,
+                  vertical: 6,
+                ),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
                         '@${target.username ?? target.authorName} kullanıcısına yanıt veriyorsun',
                         style: const TextStyle(
-                            fontSize: 12, color: AppColors.primary),
+                          fontSize: 12,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
                     GestureDetector(
                       onTap: controller.cancelReply,
-                      child: const Icon(Icons.close_rounded,
-                          size: 16, color: AppColors.primary),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ],
                 ),
@@ -541,7 +582,11 @@ class _Composer extends StatelessWidget {
             Container(
               color: AppColors.surface,
               padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                AppSpacing.sm,
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -557,7 +602,9 @@ class _Composer extends StatelessWidget {
                         border: OutlineInputBorder(),
                         isDense: true,
                         contentPadding: EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                       ),
                     ),
                   ),

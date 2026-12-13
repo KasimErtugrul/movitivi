@@ -11,9 +11,12 @@ enum UsernameStatus { idle, invalid, checking, available, taken }
 /// `Obx(() => checker.status.value ...)`.
 class UsernameChecker {
   UsernameChecker(this._profiles, {String? Function()? ownUsername})
-      : _ownUsername = ownUsername {
-    _worker = debounce<String>(_input, _check,
-        time: const Duration(milliseconds: 500));
+    : _ownUsername = ownUsername {
+    _worker = debounce<String>(
+      _input,
+      _check,
+      time: const Duration(milliseconds: 500),
+    );
   }
 
   final ProfileRepository _profiles;
@@ -27,7 +30,8 @@ class UsernameChecker {
   static final _pattern = RegExp(r'^[a-zA-Z0-9_]{3,20}$');
   static bool isValid(String v) => _pattern.hasMatch(v.trim());
 
-  bool get isOk => status.value == UsernameStatus.available ||
+  bool get isOk =>
+      status.value == UsernameStatus.available ||
       status.value == UsernameStatus.idle;
 
   void onChanged(String raw) {

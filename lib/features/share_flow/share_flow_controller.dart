@@ -22,9 +22,9 @@ class ShareFlowController extends BaseController {
     required LookupRepository lookups,
     required ShareRepository shares,
     required SessionController session,
-  })  : _lookups = lookups,
-        _shares = shares,
-        _session = session;
+  }) : _lookups = lookups,
+       _shares = shares,
+       _session = session;
 
   final MediaType mediaType;
   final int itemId;
@@ -59,10 +59,10 @@ class ShareFlowController extends BaseController {
   bool get textValid => charCount >= minLength && charCount <= maxLength;
 
   bool get canGoNext => switch (step.value) {
-        ShareStep.mood => selectedMood.value != null,
-        ShareStep.type => selectedType.value != null,
-        ShareStep.write => textValid,
-      };
+    ShareStep.mood => selectedMood.value != null,
+    ShareStep.type => selectedType.value != null,
+    ShareStep.write => textValid,
+  };
 
   @override
   void onInit() {
@@ -124,8 +124,9 @@ class ShareFlowController extends BaseController {
     final mood = selectedMood.value;
     final type = selectedType.value;
     if (mood == null || type == null || !textValid) {
-      handleError(const ValidationException(
-          message: 'Lütfen tüm adımları tamamla.'));
+      handleError(
+        const ValidationException(message: 'Lütfen tüm adımları tamamla.'),
+      );
       return false;
     }
 

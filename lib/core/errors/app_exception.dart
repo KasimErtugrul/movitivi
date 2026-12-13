@@ -37,12 +37,15 @@ class AppException implements Exception {
     if (code == '23505') return ConflictException(code: code);
     if (code == '23503') {
       return ValidationException(
-          message: 'İlgili kayıt bulunamadı.', code: code);
+        message: 'İlgili kayıt bulunamadı.',
+        code: code,
+      );
     }
     if (code == '23514') {
       return ValidationException(
-          message: 'Girdiğin bilgiler kurallara uymuyor (örneğin yazı çok kısa).',
-          code: code);
+        message: 'Girdiğin bilgiler kurallara uymuyor (örneğin yazı çok kısa).',
+        code: code,
+      );
     }
     if (code == 'P0001') {
       return ValidationException(message: e.message, code: code);
@@ -64,7 +67,9 @@ class AppException implements Exception {
       case DioExceptionType.badResponse:
         final status = e.response?.statusCode;
         if (status == 401) {
-          return const UnauthorizedException(message: 'TMDB anahtarı geçersiz.');
+          return const UnauthorizedException(
+            message: 'TMDB anahtarı geçersiz.',
+          );
         }
         if (status == 404) return const NotFoundException();
         if (status == 429) return const RateLimitException();
@@ -106,9 +111,10 @@ class NetworkException extends AppException {
 }
 
 class UnauthorizedException extends AppException {
-  const UnauthorizedException(
-      {String message = 'Bu işlem için giriş yapmalısın.', String? code})
-      : super(message, code: code);
+  const UnauthorizedException({
+    String message = 'Bu işlem için giriş yapmalısın.',
+    String? code,
+  }) : super(message, code: code);
 }
 
 class AuthFailure extends AppException {
@@ -116,30 +122,30 @@ class AuthFailure extends AppException {
 }
 
 class NotFoundException extends AppException {
-  const NotFoundException(
-      {String message = 'Kayıt bulunamadı.', String? code})
-      : super(message, code: code);
+  const NotFoundException({String message = 'Kayıt bulunamadı.', String? code})
+    : super(message, code: code);
 }
 
 class ValidationException extends AppException {
   const ValidationException({required String message, String? code})
-      : super(message, code: code);
+    : super(message, code: code);
 }
 
 class ConflictException extends AppException {
-  const ConflictException(
-      {String message = 'Bu kayıt zaten mevcut.', String? code})
-      : super(message, code: code);
+  const ConflictException({
+    String message = 'Bu kayıt zaten mevcut.',
+    String? code,
+  }) : super(message, code: code);
 }
 
 class AlreadySharedException extends AppException {
   const AlreadySharedException()
-      : super('Bu içerik az önce başkası tarafından önerildi.', code: '23505');
+    : super('Bu içerik az önce başkası tarafından önerildi.', code: '23505');
 }
 
 class RateLimitException extends AppException {
   const RateLimitException()
-      : super('Çok fazla istek gönderildi, biraz sonra tekrar dene.');
+    : super('Çok fazla istek gönderildi, biraz sonra tekrar dene.');
 }
 
 class ServerException extends AppException {
