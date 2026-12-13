@@ -72,10 +72,16 @@ class ShareRepository extends BaseRepository {
       guard(() async {
         final changes = <String, dynamic>{
           if (comment != null) 'comment': comment.trim(),
-          if (shareTypeId != null) 'share_type_id': shareTypeId,
+          'share_type_id': ?shareTypeId,
           if (moodTypeId != null) 'mood_type_id': moodTypeId,
         };
         if (changes.isEmpty) return;
+        // DB CHECK kısıtıyla aynı limit; hatayı kendi validation'ımızla verir.
+        final text = changes['comment'] as String?;
+        if (text != null && text.length < minCommentLength) {
+          throw ValidationException(
+              message: 'Yazın en az $minCommentLength karakter olmalı.');
+        }
         await db.from('shares').update(changes).eq('id', shareId);
       });
 

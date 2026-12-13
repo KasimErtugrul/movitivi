@@ -5,107 +5,198 @@ import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/controllers/session_controller.dart';
 import '../auth/auth_controller.dart';
+import '../discovery/discovery_view.dart';
+import '../feed/feed_view.dart';
+import '../lists/lists_view.dart';
+import '../profile/profile_view.dart';
 
-/// Geçici ana ekran: auth akışını uçtan uca test etmek için.
-/// Feed / keşif / liste ekranları bu yapıya bağlanacak.
-class HomeView extends StatelessWidget {
+/// Ana ekran kabuğu: Feed / Keşif / Listeler / Profil sekmeleri.
+///
+/// Responsive: dar ekranda NavigationBar, tablet+ (≥840px) NavigationRail
+/// (≥1200px'de etiketler genişler). IndexedStack sekme durumlarını korur.
+class HomeView extends StatefulWidget {
   const HomeView({super.key});
 
   @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
+  late final SessionController _session;
+  final _index = 0.obs;
+
+  static const _destinations = [
+    _Dest(
+        icon: Icons.dynamic_feed_outlined,
+        selectedIcon: Icons.dynamic_feed,
+        label: 'Akış'),
+    _Dest(
+        icon: Icons.explore_outlined,
+        selectedIcon: Icons.explore,
+        label: 'Keşif'),
+    _Dest(
+        icon: Icons.bookmark_outline,
+        selectedIcon: Icons.bookmark,
+        label: 'Listeler'),
+    _Dest(
+        icon: Icons.person_outline,
+        selectedIcon: Icons.person,
+        label: 'Profil'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _session = Get.find<SessionController>();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final session = Get.find<SessionController>();
-    final auth = Get.find<AuthController>();
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= 840;
+
+    final stack = Obx(() => IndexedStack(
+          index: _index.value,
+          children: [
+            const FeedView(),
+            const DiscoveryView(),
+            const ListsView(),
+            _ProfileTab(session: _session),
+          ],
+        ));
 
     return Scaffold(
+      backgroundColor: AppColors.background,
+      body: wide
+          ? Row(
+              children: [
+                Obx(() => NavigationRail(
+                      selectedIndex: _index.value,
+                      onDestinationSelected: (i) => _index.value = i,
+                      extended: size.width >= 1200,
+                      minExtendedWidth: 180,
+                      backgroundColor: AppColors.surface,
+                      indicatorColor: AppColors.primarySoft,
+                      selectedLabelTextStyle: const TextStyle(
+                          color: AppColors.primary, fontWeight: FontWeight.w700),
+                      unselectedLabelTextStyle:
+                          const TextStyle(color: AppColors.textMid),
+                      leading: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: _AppIcon(expanded: size.width >= 1200),
+                      ),
+                      destinations: [
+                        for (final d in _destinations)
+                          NavigationRailDestination(
+                            icon: Icon(d.icon),
+                            selectedIcon: Icon(d.selectedIcon),
+                            label: Text(d.label),
+                          ),
+                      ],
+                    )),
+                const VerticalDivider(width: 1),
+                Expanded(child: stack),
+              ],
+            )
+          : Column(
+              children: [
+                Expanded(child: stack),
+                Obx(() => NavigationBar(
+                      selectedIndex: _index.value,
+                      onDestinationSelected: (i) => _index.value = i,
+                      backgroundColor: AppColors.surface,
+                      indicatorColor: AppColors.primarySoft,
+                      destinations: [
+                        for (final d in _destinations)
+                          NavigationDestination(
+                            icon: Icon(d.icon),
+                            selectedIcon: Icon(d.selectedIcon),
+                            label: d.label,
+                          ),
+                      ],
+                    )),
+              ],
+            ),
+    );
+  }
+}
+
+class _Dest {
+  const _Dest({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+  });
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+}
+
+class _AppIcon extends StatelessWidget {
+  const _AppIcon({required this.expanded});
+
+  final bool expanded;
+
+  @override
+  Widget build(BuildContext context) {
+    if (expanded) {
+      return const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.local_movies_rounded, color: AppColors.primary),
+          SizedBox(width: 8),
+          Text(
+            'Movitivi',
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+              color: AppColors.textHigh,
+            ),
+          ),
+        ],
+      );
+    }
+    return const Icon(Icons.local_movies_rounded, color: AppColors.primary);
+  }
+}
+
+/// Profil sekmesi: oturum profili yüklendiğinde kendi profilini gösterir.
+/// Çıkış yapınca SessionController.profile null olur; sekme boş duruma düşer.
+class _ProfileTab extends StatelessWidget {
+  const _ProfileTab({required this.session});
+
+  final SessionController session;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
-        title: const Text('Movitivi'),
+        title: const Text('Profilim'),
         actions: [
           IconButton(
             tooltip: 'Çıkış yap',
             icon: const Icon(Icons.logout_rounded),
             onPressed: () async {
+              final auth = Get.find<AuthController>();
               final ok = await auth.signOut();
               if (ok) Get.offAllNamed(Routes.login);
             },
           ),
         ],
       ),
-      body: Obx(
-        () => session.isSessionLoading.value
-            ? const Center(child: CircularProgressIndicator())
-            : ListView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                children: [
-                  // Zorunlu rıza hatırlatması (eski sürüm onaylamış kullanıcılara)
-                  if (session.consentRequired.value) ...[
-                    Card(
-                      color: AppColors.surfaceHigh,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: AppRadius.card),
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Güncel aydınlatma metni ve kullanım koşulları',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w700),
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              'Devam etmek için güncel metinleri onaylaman '
-                              'gerekiyor.',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(color: AppColors.textMid),
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            FilledButton(
-                              onPressed: session.acceptRequiredConsents,
-                              child: const Text('Kabul ediyorum'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
-                  Center(
-                    child: Column(
-                      children: [
-                        const Icon(Icons.local_movies_rounded,
-                            size: 64, color: AppColors.primary),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          session.profile.value != null
-                              ? 'Hoş geldin, @${session.profile.value!.username}!'
-                              : 'Hoş geldin!',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          'Akış, keşif ve liste ekranları buraya gelecek.',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(color: AppColors.textMid),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-      ),
+      body: Obx(() {
+        final profile = session.profile.value;
+        if (session.isSessionLoading.value && profile == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (profile == null) {
+          return const Center(child: Text('Profil yüklenemedi.'));
+        }
+        return ProfileView(username: profile.username);
+      }),
     );
   }
 }
