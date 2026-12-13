@@ -6,6 +6,7 @@ import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/controllers/view_state.dart';
 import '../../core/utils/tmdb_image.dart';
+import '../../core/widgets/app_image.dart';
 import '../../core/widgets/view_state_views.dart';
 import '../../data/models/cast_member.dart';
 import '../../data/models/genre.dart';
@@ -230,11 +231,11 @@ class _Backdrop extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         if (url != null)
-          Image.network(
-            url,
+          AppImage(
+            url: url,
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,
-            errorBuilder: (_, __, ___) => const _HeaderFallback(),
+            fallback: const _HeaderFallback(),
           )
         else
           const _HeaderFallback(),
@@ -541,7 +542,7 @@ class _CastRow extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: controller.cast.length,
-        separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, i) {
           final member = controller.cast[i];
           return _CastCard(
@@ -577,10 +578,10 @@ class _CastCard extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: AppRadius.field,
                 child: url != null
-                    ? Image.network(
-                        url,
+                    ? AppImage(
+                        url: url,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const _AvatarFallback(),
+                        fallback: const _AvatarFallback(),
                       )
                     : const _AvatarFallback(),
               ),
@@ -723,10 +724,10 @@ class SummaryCard extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 poster != null
-                    ? Image.network(
-                        poster,
+                    ? AppImage(
+                        url: poster,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const _PosterFallback(),
+                        fallback: const _PosterFallback(),
                       )
                     : const _PosterFallback(),
                 if (badge != null)

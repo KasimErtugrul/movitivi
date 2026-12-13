@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/controllers/view_state.dart';
+import '../../core/widgets/app_image.dart';
 import '../../core/widgets/report_dialog.dart';
 import '../../data/models/comment.dart';
 import 'comments_controller.dart';
@@ -193,9 +194,7 @@ class CommentTile extends StatelessWidget {
                       CircleAvatar(
                         radius: 14,
                         backgroundColor: AppColors.surfaceHigh,
-                        backgroundImage: comment.avatarUrl != null
-                            ? NetworkImage(comment.avatarUrl!)
-                            : null,
+                        backgroundImage: avatarProvider(comment.avatarUrl),
                         child: comment.avatarUrl == null
                             ? const Icon(
                                 Icons.person_rounded,

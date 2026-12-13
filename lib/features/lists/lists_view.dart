@@ -4,8 +4,9 @@ import 'package:get/get.dart';
 import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/controllers/view_state.dart';
-import '../../core/widgets/view_state_views.dart';
 import '../../core/utils/tmdb_image.dart';
+import '../../core/widgets/app_image.dart';
+import '../../core/widgets/view_state_views.dart';
 import '../../data/models/lookups.dart';
 import '../../data/models/media_summary.dart';
 import '../../data/models/media_type.dart';
@@ -182,18 +183,22 @@ class _ListsViewState extends State<ListsView> {
             icon: _listIcon(_controller.listType.value),
           );
         case ViewState.success:
-          return GridView.builder(
-            controller: _scroll,
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: wide ? 240 : 160,
-              mainAxisSpacing: AppSpacing.md,
-              crossAxisSpacing: AppSpacing.md,
-              childAspectRatio: wide ? 0.62 : 0.58,
-            ),
-            itemCount: _controller.items.length,
-            itemBuilder: (context, i) => _ListCard(
-              item: _controller.items[i],
-              onRemove: own ? _remove : null,
+          // Aşağı çekince sessiz yenileme: mevcut liste ekranda kalır.
+          return RefreshIndicator(
+            onRefresh: () => _controller.refreshList(silent: true),
+            child: GridView.builder(
+              controller: _scroll,
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: wide ? 240 : 160,
+                mainAxisSpacing: AppSpacing.md,
+                crossAxisSpacing: AppSpacing.md,
+                childAspectRatio: wide ? 0.62 : 0.58,
+              ),
+              itemCount: _controller.items.length,
+              itemBuilder: (context, i) => _ListCard(
+                item: _controller.items[i],
+                onRemove: own ? _remove : null,
+              ),
             ),
           );
       }
@@ -257,10 +262,10 @@ class _ListCard extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             poster != null
-                ? Image.network(
-                    poster,
+                ? AppImage(
+                    url: poster,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const _PosterFallback(),
+                    fallback: const _PosterFallback(),
                   )
                 : const _PosterFallback(),
             // Alt gradyan + başlık

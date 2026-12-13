@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/utils/tmdb_image.dart';
+import '../../../core/widgets/app_image.dart';
 import '../../../data/models/feed_item.dart';
 
 /// Akış kartı: poster + yazar + içerik + "katılıyorum" ve yorum sayaçları.
@@ -54,9 +55,7 @@ class FeedCard extends StatelessWidget {
                   CircleAvatar(
                     radius: 16,
                     backgroundColor: AppColors.surfaceHigh,
-                    backgroundImage: (item.avatarUrl != null)
-                        ? NetworkImage(item.avatarUrl!)
-                        : null,
+                    backgroundImage: avatarProvider(item.avatarUrl),
                     child: item.avatarUrl == null
                         ? const Icon(
                             Icons.person_rounded,
@@ -100,13 +99,12 @@ class FeedCard extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: poster != null
-                      ? Image.network(
-                          poster,
+                      ? AppImage(
+                         url: poster,
                           width: 72,
                           height: 108,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              const _PosterPlaceholder(),
+                          memCacheWidth: 300,
+                          fallback: const _PosterPlaceholder(),
                         )
                       : const _PosterPlaceholder(),
                 ),

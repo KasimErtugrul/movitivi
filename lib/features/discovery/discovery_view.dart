@@ -5,6 +5,7 @@ import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/controllers/view_state.dart';
 import '../../core/utils/tmdb_image.dart';
+import '../../core/widgets/app_image.dart';
 import '../../data/models/media_summary.dart';
 import '../../data/models/media_type.dart';
 import 'discovery_controller.dart';
@@ -251,10 +252,10 @@ class _DiscoveryCard extends StatelessWidget {
                 },
               ),
               child: poster != null
-                  ? Image.network(
-                      poster,
+                  ? AppImage(
+                      url: poster,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _PosterFallback(
+                      fallback: _PosterFallback(
                         isPerson: item.mediaType == MediaType.person,
                       ),
                     )

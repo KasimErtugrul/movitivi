@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/controllers/view_state.dart';
+import '../../core/widgets/app_image.dart';
 import '../../data/models/profiles.dart';
 import 'profile_controller.dart';
 
@@ -156,9 +157,7 @@ class _PersonTile extends StatelessWidget {
         ),
         leading: CircleAvatar(
           backgroundColor: AppColors.surfaceHigh,
-          backgroundImage: profile.avatarUrl != null
-              ? NetworkImage(profile.avatarUrl!)
-              : null,
+          backgroundImage: avatarProvider(profile.avatarUrl),
           child: profile.avatarUrl == null
               ? const Icon(
                   Icons.person_rounded,

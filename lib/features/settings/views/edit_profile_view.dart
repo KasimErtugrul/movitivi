@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/controllers/session_controller.dart';
+import '../../../core/widgets/app_image.dart';
 import '../../../data/models/profiles.dart';
 import '../edit_profile_controller.dart';
 import '../../auth/username_checker.dart';
@@ -240,7 +241,7 @@ class _AvatarPreview extends StatelessWidget {
       child: CircleAvatar(
         radius: 40,
         backgroundColor: AppColors.surfaceHigh,
-        backgroundImage: isHttp ? NetworkImage(url) : null,
+        backgroundImage: isHttp ? avatarProvider(url) : null,
         child: !isHttp
             ? const Icon(
                 Icons.person_rounded,

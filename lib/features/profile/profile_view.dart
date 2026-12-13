@@ -5,6 +5,7 @@ import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/controllers/session_controller.dart';
 import '../../core/controllers/view_state.dart';
+import '../../core/widgets/app_image.dart';
 import '../../core/widgets/view_state_views.dart';
 import '../../data/models/feed_item.dart';
 import '../../data/repositories/profile_repository.dart';
@@ -256,9 +257,7 @@ class _Header extends StatelessWidget {
                 CircleAvatar(
                   radius: 32,
                   backgroundColor: AppColors.surfaceHigh,
-                  backgroundImage: profile.avatarUrl != null
-                      ? NetworkImage(profile.avatarUrl!)
-                      : null,
+                  backgroundImage: avatarProvider(profile.avatarUrl),
                   child: profile.avatarUrl == null
                       ? const Icon(
                           Icons.person_rounded,
